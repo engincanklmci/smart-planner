@@ -1,0 +1,1 @@
+Smart Planner mevcut Vercel yayınının istemci kaynaklarıdır. Veritabanı, kimlik, lisans işlevleri Supabase projesinde bulunur; bu arşiv tam bir sunucu yedeği değildir. Canlı verileri veya gizli anahtarları içermez. Üretim kullanımı için yetkiler, işlevler, taşıma ve güvenlik ayrıca incelenmelidir.
