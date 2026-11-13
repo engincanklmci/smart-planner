@@ -1,0 +1,21 @@
+{
+  "name": "smartplanner",
+  "version": "2.0.0",
+  "description": "Smart Planner - Çok İşletmeli Randevu, Müşteri İlişkileri ve WhatsApp Otomasyon SaaS Platformu",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/test-scenarios.js"
+  },
+  "keywords": [
+    "saas",
+    "appointment-booking",
+    "crm",
+    "automation",
+    "whatsapp",
+    "smart-planner"
+  ],
+  "author": "Smart Planner",
+  "license": "ISC"
+}

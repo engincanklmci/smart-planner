@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="spFavGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <filter id="spFavShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#047857" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#spFavGrad)" filter="url(#spFavShadow)"/>
+  <path d="M14 22H50" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.4"/>
+  <circle cx="21" cy="15" r="2.5" fill="#ffffff"/>
+  <circle cx="43" cy="15" r="2.5" fill="#ffffff"/>
+  <path d="M20 37L28 45L45 27" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

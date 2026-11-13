@@ -1,3 +1,59 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Planner | Randevularınız bir arada</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:#213b32;font:15px 'DM Sans',sans-serif}main{max-width:1080px;margin:auto;min-height:100vh;padding:34px 24px}header{display:flex;align-items:center;gap:11px;font:800 20px Manrope;color:#174d39}header:before{content:'✓';display:grid;place-items:center;color:#e0f6b4;background:#205c44;border-radius:12px;width:43px;height:43px;box-shadow:0 5px 14px #255d3a35}.shell{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;min-height:75vh}.intro h1{font:800 clamp(32px,4vw,48px)/1.1 Manrope;letter-spacing:-2px;margin:18px 0}.intro p{color:#789084;line-height:1.7;max-width:420px}.eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:700;color:#7eaa8b}.card{background:#fff;border:1px solid #e1ebe3;border-radius:22px;padding:30px;box-shadow:0 18px 60px #1d4d2a0d}.card h2{font:800 22px Manrope;letter-spacing:-.6px;margin:0 0 8px}.sub{color:#8ba095;margin:0 0 20px;line-height:1.5}.choice{display:flex;text-align:left;align-items:center;gap:15px;width:100%;background:#f7faf7;border:1px solid #e5ede6;border-radius:14px;padding:16px;color:#264b3c;margin:9px 0;cursor:pointer}.choice:hover{border-color:#9cc6a7;background:#f1f8f0}.icon{width:43px;height:43px;display:grid;place-items:center;background:#e3f1e2;border-radius:12px;color:#518665;font-size:21px;flex:none}.choice b,.choice small{display:block}.choice small{font-size:12px;color:#92a49a;margin-top:4px}.arrow{margin-left:auto;color:#7e9e8a}.tabs{display:flex;background:#f3f7f3;padding:4px;border-radius:10px;margin:20px 0}.tabs button{flex:1;border:0;background:transparent;color:#71877a;padding:10px;cursor:pointer;border-radius:8px}.tabs .selected{background:white;color:#1f5b41;box-shadow:0 2px 9px #1e432016;font-weight:700}label{display:block;font-size:12px;font-weight:700;color:#567063;margin:15px 0 7px}input,select{width:100%;border:1px solid #dce8df;border-radius:9px;padding:13px;font:inherit;color:#244938;background:white}button.primary{width:100%;border:0;border-radius:10px;padding:14px;margin-top:18px;background:#225f47;color:white;font-weight:700;cursor:pointer}.back{border:0;background:none;color:#70917c;cursor:pointer;padding:0;margin-bottom:22px}.hint{font-size:12px;color:#91a59a;line-height:1.6;margin-top:17px}#msg{color:#aa4c43;line-height:1.5;font-size:13px}#account button{border:0;background:#225f47;color:white;border-radius:8px;padding:10px;margin:8px 6px 8px 0;cursor:pointer}[hidden]{display:none!important}@media(max-width:700px){main{padding:22px 18px}.shell{display:block;min-height:auto}.intro{padding:48px 0 23px}.intro h1{font-size:34px}.intro p{font-size:13px}.card{padding:22px}.choice{padding:13px}}.manager-summary{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.manager-summary div{flex:1;min-width:90px;background:#eef6ee;border-radius:10px;padding:14px}.manager-summary b,.manager-summary small{display:block}.manager-summary b{font-size:22px}.manager-summary small{color:#789083;margin-top:5px}.manager-card{border:1px solid #e1ebe3;padding:15px;border-radius:12px;margin:10px 0}.manager-card p{font-size:12px;color:#738e7e;line-height:1.5}.manager-bar{height:8px;background:#eaf1ea;border-radius:8px}.manager-bar span{display:block;background:#55a278;height:100%;border-radius:8px}.manager-card textarea{font:inherit;border:1px solid #dce8df;border-radius:9px;padding:10px}</style></head><body><main><header>Smart Planner</header><div class="shell"><div class="intro"><span class="eyebrow">İŞİNİZ İÇİN DAHA FAZLA ZAMAN</span><h1>Planlarınız<br>güvende, gününüz<br>kontrol altında.</h1><p>Randevularınızı ve müşterilerinizle olan iletişiminizi tek bir yerden yönetin.</p></div><div class="card"><h2 id="title">Hoş geldiniz</h2><section id="chooser"><p class="sub">Size uygun alanı seçerek devam edin.</p><button type="button" id="business" class="choice"><span class="icon">▦</span><span><b>İşletme hesabı</b><small>Randevularınızı ve müşterilerinizi yönetin</small></span><span class="arrow">→</span></button><button type="button" id="manager" class="choice"><span class="icon">◇</span><span><b>Yönetici hesabı</b><small>Lisansları ve işletmeleri yönetin</small></span><span class="arrow">→</span></button><button type="button" id="customer" class="choice"><span class="icon">♡</span><span><b>Randevu almak istiyorum</b><small>İşletmenizin paylaştığı bağlantıyla devam edin</small></span><span class="arrow">→</span></button><p id="customer-help" class="hint" hidden>Randevu almak veya değerlendirme bırakmak için işletmenin sizinle paylaştığı özel bağlantıyı açın.</p></section><section id="auth" hidden><button type="button" id="back" class="back">← Geri dön</button><p id="portalname" class="sub">İşletme hesabı</p><div class="tabs"><button type="button" id="signin" class="selected">Giriş yap</button><button type="button" id="signup">Hesap oluştur</button></div><form id="form"><label for="email">E-posta</label><input id="email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required><label for="pass">Şifre</label><input id="pass" type="password" autocomplete="current-password" required><button class="primary" id="submitBtn">Giriş yap</button></form><p class="hint">Yönetici alanı yalnızca yetkilendirilmiş hesaplara açıktır.</p></section><section id="account" hidden><p id="identity"></p><div id="records"></div><button id="logout">Çıkış yap</button></section><p id="msg" role="status" aria-live="polite"></p></div></div></main><script type="module" src="/main.js"></script></body></html>
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smart Planner | Çok İşletmeli Randevu ve Otomasyon Sistemi</title>
+  <meta name="description" content="İşletmeler için akıllı randevu planlama, müşteri ilişkileri ve WhatsApp otomasyon platformu.">
+  <meta name="theme-color" content="#059669">
 
+  <!-- PWA ve İkonlar -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/favicon.svg">
 
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Üst Başlık (Header) -->
+  <header class="app-header">
+    <a href="/" class="brand" id="brand-home" aria-label="Smart Planner Ana Sayfa">
+      <div class="brand-icon">✓</div>
+      <div class="brand-name">Smart<span>Planner</span></div>
+    </a>
+
+    <div class="header-actions">
+      <!-- 3 Tema Seçici -->
+      <label for="theme-selector" class="sr-only" style="display:none">Tema Seçin</label>
+      <select id="theme-selector" class="theme-select" aria-label="Tema Seçimi">
+        <option value="light">☀️ Aydınlık</option>
+        <option value="dark">🌙 Karanlık</option>
+        <option value="nature">🌿 Doğa</option>
+      </select>
+
+      <div id="user-nav-actions" style="display:none; align-items:center; gap:8px;">
+        <span id="user-badge" class="hero-badge" style="display:none;"></span>
+        <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Çıkış yap</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı (SPA) -->
+  <main id="app" class="container">
+    <div style="text-align:center; padding: 60px 0; color: var(--text-muted);">
+      <p>Smart Planner yükleniyor…</p>
+    </div>
+  </main>
+
+  <!-- Bildirim Toast Kapsayıcısı -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Ana Uygulama Modülü -->
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
