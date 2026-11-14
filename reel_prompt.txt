@@ -1,0 +1,28 @@
+SMART PLANNER REEL VIDEO PROMPT:
+
+Scene 1 (0-3s): Split screen - Left: chaotic manual scheduling (spreadsheets, phone calls, missed appointments). Right: Smart Planner clean interface, instant booking, calendar view. Text overlay: "Tired of scheduling chaos?"
+
+Scene 2 (3-7s): Quick workflow demo - User clicks "Add Business", fills 2 fields, done. User views dashboard with analytics. Text overlay: "Set up in 3 minutes."
+
+Scene 3 (7-12s): WhatsApp integration - Auto-reminder notification pops up on phone. Customer receives appointment reminder. Business owner sees "24h reminder sent" counter. Text overlay: "Auto WhatsApp reminders."
+
+Scene 4 (12-16s): Multi-tenant view - Switch between business accounts, each with their own color theme. Logo animation. Text overlay: "Manage multiple businesses in one dashboard."
+
+Scene 5 (16-20s): PWA mobile view - Home screen icon, standalone mode, responsive design shrinks perfectly to phone. Text overlay: "PWA - works like an app."
+
+Scene 6 (20-24s): Final shot - Smart Planner logo with tagline, website URL appears. Call to action: "Try Smart Planner today at smartplanner.app"
+
+Technical specs:
+- Duration: 24 seconds
+- Aspect ratio: 9:16 (vertical/Reels)
+- Style: Modern, clean, professional SaaS aesthetic
+- Colors: Smart Planner brand colors (blue/cyan accents on white/dark backgrounds)
+- Voiceover: Energetic, friendly tone
+- Text: Minimal, bold captions throughout
+- Music: Upbeat, slightly futuristic royalty-free track
+
+CAPTION: 
+Smart Planner: The all-in-one SaaS for businesses. Booking, CRM, analytics & WhatsApp automation. 📱✨
+#SmartPlanner #SaaSBusiness #WhatsAppAPI #PWA #BusinessManagement #AppointmentApp
+
+Visit: smartplanner.app

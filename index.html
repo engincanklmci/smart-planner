@@ -3,47 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Smart Planner | İşletmeler İçin Akıllı Randevu Sistemi</title>
-  <meta name="description" content="Kuaför, klinik, danışmanlık ve servis işletmeleri için profesyonel randevu yönetim platformu.">
-  <meta name="theme-color" content="#4F46E5">
+  <title>Smart Planner | Randevu Yönetimi ve İşletme CRM SaaS Platformu</title>
+  <meta name="description" content="Kuaför, klinik, danışmanlık ve servis işletmeleri için randevu yönetimi, müşteri CRM, takvim ve WhatsApp otomasyonu. 15 gün ücretsiz deneyin.">
+  <meta name="keywords" content="randevu yönetimi, appointment booking, CRM, WhatsApp otomasyon, kuaför randevu, klinik randevu, işletme yönetimi, takvim yönetimi, PWA">
+  <meta name="author" content="Smart Planner">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://smartplanner.app/">
+  <meta name="theme-color" content="#5B8DEF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://smartplanner.app/">
+  <meta property="og:title" content="Smart Planner | Randevu Yönetimi ve İşletme CRM SaaS">
+  <meta property="og:description" content="Kuaför, klinik, danışmanlık ve servis işletmeleri için randevu yönetimi, müşteri CRM, takvim ve WhatsApp otomasyonu. 15 gün ücretsiz deneyin.">
+  <meta property="og:image" content="https://smartplanner.app/assets/og-image.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Smart Planner">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://smartplanner.app/">
+  <meta name="twitter:title" content="Smart Planner | Randevu Yönetimi ve İşletme CRM SaaS">
+  <meta name="twitter:description" content="Kuaför, klinik, danışmanlık ve servis işletmeleri için randevu yönetimi, müşteri CRM, takvim ve WhatsApp otomasyonu.">
+  <meta name="twitter:image" content="https://smartplanner.app/assets/og-image.svg">
 
   <!-- PWA -->
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/favicon.svg">
 
-  <!-- Google Fonts: Inter + Manrope -->
+  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/styles.css">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Smart Planner",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web, iOS, Android",
+    "description": "Kuaför, klinik, danışmanlık ve servis işletmeleri için randevu yönetimi, müşteri CRM, takvim ve WhatsApp otomasyonu SaaS platformu.",
+    "url": "https://smartplanner.app",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "TRY",
+      "description": "15 gün ücretsiz deneme"
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.8",
+      "ratingCount": "120"
+    }
+  }
+  </script>
 </head>
-<body>
-  <!-- Header -->
+<body data-portal="business">
   <header class="app-header" id="app-header">
-    <a href="/" class="brand" id="brand-home" aria-label="Smart Planner Ana Sayfa">
-      <div class="brand-icon">✓</div>
-      <div class="brand-name">Smart<span>Planner</span></div>
+    <a href="/" class="brand" id="brand-home" aria-label="Smart Planner">
+      <img class="brand-mark" id="brand-mark" src="/assets/logo-business.svg" alt="Smart Planner logo" width="34" height="34">
+      <span class="brand-text">
+        <span class="brand-name">Smart Planner</span>
+        <span class="brand-role" id="brand-role">İşletme Portalı</span>
+      </span>
     </a>
 
     <div class="header-actions">
-      <select id="theme-selector" class="theme-select" aria-label="Tema Seçimi">
-        <option value="light">☀️ Apple Aydınlık</option>
-        <option value="dark">🌙 Apple Karanlık</option>
-        <option value="titanium">💎 Apple Titanium</option>
+      <select id="theme-selector" class="theme-select" aria-label="Tema seçimi">
+        <option value="light">Aydınlık</option>
+        <option value="dark">Karanlık</option>
+        <option value="titanium">Titanyum</option>
       </select>
 
-      <div id="user-nav-actions" style="display:none; align-items:center; gap:8px;">
-        <span id="user-badge" class="user-badge" style="display:none;"></span>
+      <div id="user-nav-actions" class="user-nav" style="display:none;">
+        <span id="user-badge" class="user-badge"></span>
         <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">Çıkış</button>
       </div>
     </div>
   </header>
 
-  <!-- SPA Root -->
   <main id="app">
     <div class="loading-screen">
       <div class="loading-spinner"></div>
@@ -51,7 +98,6 @@
     </div>
   </main>
 
-  <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script type="module" src="/app.js"></script>

@@ -299,11 +299,12 @@ test('Senaryo 6: Rezervasyon takip koduyla durum sorgulama ve onay notu', async 
 // ==========================================================================
 // TEST 7: STATİK DOSYALAR VE APPLE TEMASI
 // ==========================================================================
-test('Senaryo 7: Statik dosyalar, manifest ve Apple teması sunulur', async () => {
+test('Senaryo 7: Statik dosyalar, manifest ve tema seçenekleri sunulur', async () => {
   const indexRes = await dispatch({ path: '/' });
   assert.equal(indexRes.status, 200);
-  assert.match(indexRes.data, /Apple Aydınlık/i);
-  assert.match(indexRes.data, /Apple Titanium/i);
+  assert.match(indexRes.data, /Aydınlık/i);
+  assert.match(indexRes.data, /Titanyum/i);
+  assert.match(indexRes.data, /logo-business\.svg/i);
   assert.doesNotMatch(indexRes.data, /Doğa/i, 'Doğa teması tamamen kaldırılmış olmalı');
 
   const swRes = await dispatch({ path: '/sw.js' });
@@ -311,4 +312,202 @@ test('Senaryo 7: Statik dosyalar, manifest ve Apple teması sunulur', async () =
 
   const manifestRes = await dispatch({ path: '/manifest.webmanifest' });
   assert.equal(manifestRes.status, 200);
+});
+
+// ==========================================================================
+// TEST 8: YÖNETİCİ İŞLETME 360, DÜZENLEME, HİZMET VE TEK TIK KURULUM
+// ==========================================================================
+test('Senaryo 8: Yönetici işletmeyi analiz eder, düzenler ve kurulumu tamamlar', async () => {
+  const adminLogin = await dispatch({
+    path: '/auth/v1/token',
+    method: 'POST',
+    body: { email: 'kelemciengincan@gmail.com', password: 'enogce3943' }
+  });
+  const adminToken = adminLogin.data.access_token;
+
+  const detail = await dispatch({
+    path: '/rest/v1/rpc/manager_business_detail',
+    method: 'POST',
+    token: adminToken,
+    body: { p_org_id: 'org-biz-1' }
+  });
+  assert.equal(detail.status, 200);
+  assert.equal(detail.data.organization.id, 'org-biz-1');
+  assert.ok(detail.data.services.length >= 1);
+  assert.ok(detail.data.stats.total >= 1);
+  assert.ok(Array.isArray(detail.data.tickets));
+
+  const updated = await dispatch({
+    path: '/rest/v1/rpc/manager_update_business',
+    method: 'POST',
+    token: adminToken,
+    body: {
+      p_org_id: 'org-biz-1',
+      p_patch: { description: 'Yönetici tarafından güncellenmiş gerçek işletme açıklaması.', city: 'İstanbul' }
+    }
+  });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.organization.description, 'Yönetici tarafından güncellenmiş gerçek işletme açıklaması.');
+
+  const added = await dispatch({
+    path: '/rest/v1/rpc/manager_add_service',
+    method: 'POST',
+    token: adminToken,
+    body: { p_org_id: 'org-biz-1', p_name: 'Yönetici Test Hizmeti', p_duration: 30, p_price: 100 }
+  });
+  assert.equal(added.status, 200);
+  assert.ok(added.data.id);
+
+  const deleted = await dispatch({
+    path: '/rest/v1/rpc/manager_delete_service',
+    method: 'POST',
+    token: adminToken,
+    body: { p_service_id: added.data.id }
+  });
+  assert.equal(deleted.status, 200);
+
+  const setup = await dispatch({
+    path: '/rest/v1/rpc/manager_complete_business_setup',
+    method: 'POST',
+    token: adminToken,
+    body: { p_org_id: 'org-biz-2' }
+  });
+  assert.equal(setup.status, 200);
+  assert.equal(setup.data.success, true);
+
+  const forbidden = await dispatch({
+    path: '/rest/v1/rpc/manager_business_detail',
+    method: 'POST',
+    body: { p_org_id: 'org-biz-1' }
+  });
+  assert.equal(forbidden.status, 400);
+});
+
+// ==========================================================================
+// TEST 9: İŞLETME DESTEK TALEBİ → YÖNETİCİ YANITI → İŞLETME GÖRÜNÜMÜ
+// ==========================================================================
+test('Senaryo 9: İşletme destek talebi oluşturur, yönetici yanıtlar', async () => {
+  const bizLogin = await dispatch({
+    path: '/auth/v1/token',
+    method: 'POST',
+    body: { email: 'kuafor@smartplanner.app', password: 'Password123!' }
+  });
+  const bizToken = bizLogin.data.access_token;
+
+  const created = await dispatch({
+    path: '/rest/v1/support_tickets',
+    method: 'POST',
+    token: bizToken,
+    body: {
+      organization_id: 'org-biz-1',
+      subject: 'WhatsApp hatırlatma ayarı',
+      message: 'Hatırlatma mesajlarının saatini değiştirmek istiyoruz.',
+      category: 'whatsapp',
+      priority: 'high'
+    }
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.status, 'open');
+  assert.ok(created.data.id);
+
+  const ownList = await dispatch({
+    path: '/rest/v1/support_tickets?organization_id=eq.org-biz-1',
+    token: bizToken
+  });
+  assert.equal(ownList.status, 200);
+  assert.ok(ownList.data.some(t => t.id === created.data.id));
+
+  const adminLogin = await dispatch({
+    path: '/auth/v1/token',
+    method: 'POST',
+    body: { email: 'kelemciengincan@gmail.com', password: 'enogce3943' }
+  });
+  const adminToken = adminLogin.data.access_token;
+
+  const inbox = await dispatch({
+    path: '/rest/v1/rpc/manager_support_tickets',
+    method: 'POST',
+    token: adminToken,
+    body: {}
+  });
+  assert.equal(inbox.status, 200);
+  assert.ok(inbox.data.some(t => t.id === created.data.id && t.business_name));
+
+  const reply = await dispatch({
+    path: '/rest/v1/rpc/manager_reply_support',
+    method: 'POST',
+    token: adminToken,
+    body: { p_ticket_id: created.data.id, p_reply: 'Ayarları güncelledik, kontrol edebilirsiniz.', p_status: 'resolved' }
+  });
+  assert.equal(reply.status, 200);
+  assert.equal(reply.data.ticket.status, 'resolved');
+
+  const refreshed = await dispatch({
+    path: '/rest/v1/support_tickets?organization_id=eq.org-biz-1',
+    token: bizToken
+  });
+  const resolved = refreshed.data.find(t => t.id === created.data.id);
+  assert.equal(resolved.admin_reply, 'Ayarları güncelledik, kontrol edebilirsiniz.');
+  assert.equal(resolved.status, 'resolved');
+
+  const forbidden = await dispatch({
+    path: '/rest/v1/rpc/manager_support_tickets',
+    method: 'POST',
+    token: bizToken,
+    body: {}
+  });
+  assert.equal(forbidden.status, 400);
+});
+
+// ==========================================================================
+// TEST 10: WHATSAPP AYARLARI YALNIZCA YÖNETİCİDE, TOKEN İSTEMCİYE DÖNMEZ
+// ==========================================================================
+test('Senaryo 10: WhatsApp yapılandırması yalnızca yöneticiye açıktır', async () => {
+  const adminLogin = await dispatch({
+    path: '/auth/v1/token',
+    method: 'POST',
+    body: { email: 'kelemciengincan@gmail.com', password: 'enogce3943' }
+  });
+  const adminToken = adminLogin.data.access_token;
+
+  const before = await dispatch({ path: '/api/admin/whatsapp', token: adminToken });
+  assert.equal(before.status, 200);
+  assert.equal(before.data.token_set, false);
+
+  const saved = await dispatch({
+    path: '/api/admin/whatsapp',
+    method: 'POST',
+    token: adminToken,
+    body: {
+      enabled: true,
+      phone_number_id: '109876543210987',
+      business_account_id: '1029384756',
+      access_token: 'test-token-never-returned',
+      template_name: 'appointment_reminder'
+    }
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.data.configured, true);
+  assert.doesNotMatch(JSON.stringify(saved.data), /test-token-never-returned/);
+
+  const status = await dispatch({ path: '/api/whatsapp/status' });
+  assert.equal(status.status, 200);
+  assert.equal(status.data.configured, true);
+  assert.equal(status.data.token_set, undefined);
+  assert.doesNotMatch(JSON.stringify(status.data), /test-token-never-returned/);
+
+  const bizLogin = await dispatch({
+    path: '/auth/v1/token',
+    method: 'POST',
+    body: { email: 'kuafor@smartplanner.app', password: 'Password123!' }
+  });
+  const bizToken = bizLogin.data.access_token;
+  const forbidden = await dispatch({ path: '/api/admin/whatsapp', token: bizToken });
+  assert.equal(forbidden.status, 403);
+
+  const pricingWithoutAuth = await dispatch({ path: '/api/admin/settings' });
+  assert.equal(pricingWithoutAuth.status, 403);
+  const pricing = await dispatch({ path: '/api/admin/settings', token: adminToken });
+  assert.equal(pricing.status, 200);
+  assert.equal(pricing.data.whatsapp, undefined);
 });

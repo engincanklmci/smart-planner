@@ -1,24 +1,20 @@
 // api/whatsapp/status.js
-// WhatsApp Cloud API Entegrasyon Durumu Kontrolü
+// İşletme panelinin görebildiği sınırlı WhatsApp durumu. Anahtar bilgisi dönmez.
+
+import { loadWhatsAppConfig } from '../_whatsapp.js';
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
-  
-  const token = process.env.WHATSAPP_TOKEN || process.env.WHATSAPP_API_KEY;
-  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-  const businessId = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID;
+  res.setHeader('Cache-Control', 'no-store');
 
-  const isConfigured = Boolean(token && phoneId);
-
+  const cfg = await loadWhatsAppConfig();
   return res.status(200).json({
-    configured: isConfigured,
+    configured: cfg.configured,
+    enabled: cfg.enabled,
     provider: 'Meta WhatsApp Business Cloud API',
-    phone_number_id_set: Boolean(phoneId),
-    token_set: Boolean(token),
-    business_id_set: Boolean(businessId),
-    status: isConfigured ? 'connected' : 'unconfigured',
-    message: isConfigured 
-      ? 'WhatsApp Cloud API bağlantısı hazır.' 
-      : 'WhatsApp sağlayıcı anahtarları ortam değişkenlerinde (WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID) henüz yapılandırılmadı. Sistem mesajları simülasyon/kuyruk modunda tutmaktadır.'
+    status: cfg.configured ? 'connected' : 'unconfigured',
+    message: cfg.configured
+      ? 'WhatsApp Cloud API bağlantısı aktif.'
+      : 'WhatsApp servisi yönetici tarafından henüz etkinleştirilmedi. Mesajlar kuyrukta bekletilir.'
   });
 }

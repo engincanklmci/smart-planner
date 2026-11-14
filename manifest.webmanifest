@@ -4,8 +4,8 @@
   "description": "İşletmeler için akıllı randevu, müşteri ilişkileri ve WhatsApp otomasyon platformu",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#064e3b",
-  "theme_color": "#059669",
+  "background_color": "#F7F9FC",
+  "theme_color": "#5B8DEF",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Smart Planner İşletme Portalı">
+  <defs>
+    <linearGradient id="bizTile" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#7AA2FF"/>
+      <stop offset="1" stop-color="#4A7CF0"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bizTile)"/>
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+  <rect x="112" y="132" width="288" height="260" rx="40" fill="none" stroke="#FFFFFF" stroke-width="22"/>
+  <path d="M112 206h288" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+  <path d="M180 104v58M332 104v58" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+  <g fill="#FFFFFF">
+    <rect x="158" y="248" width="46" height="42" rx="11"/>
+    <rect x="234" y="248" width="46" height="42" rx="11" opacity="0.9"/>
+    <rect x="158" y="318" width="46" height="42" rx="11" opacity="0.9"/>
+  </g>
+  <circle cx="330" cy="334" r="56" fill="#FFFFFF"/>
+  <path d="M303 335l19 19 38-40" fill="none" stroke="#5B8DEF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

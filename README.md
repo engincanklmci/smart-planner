@@ -14,8 +14,12 @@ Sistem sunucu ve veritabanı düzeyinde kesin olarak ayrılmış 3 ana kullanım
 * **İşletme Listesi:** Arama, filtreleme, randevu hacimleri, iletişim bilgileri ve son etkinlikler.
 * **Lisans Yönetimi:** Güvenli lisans anahtarı üretimi (`SP-TR-XXXX-YYYY`, `SP-BS-...`, `SP-PR-...`), tek tıkla kopyalama, durum takibi (kullanılmamış, aktif, süresi dolmuş, iptal) ve iptal yetkisi.
 * **Kişiselleştirilmiş Teklif & Takip E-postası Taslağı:** Seçilen işletmenin **gerçek randevu ve iptal verilerine dayalı** profesyonel Türkçe teklif taslağı oluşturur. Otomatik e-posta göndermez; kopyalanıp incelenebilir.
+* **Business 360:** Her işletmeyi tek ekranda analiz etme; gerçek randevu/müşteri/yorum verisinden kurulum sağlığı, öncelik listesi ve hesap özeti.
+* **İşletme Yönetimi:** Profil, kategori, iletişim, logo/kapak, özellikler, paket, lisans ve deneme tarihini düzenleme; hizmet ekleme/silme.
+* **Tek Tık Kurulum:** Eksik çalışma saatlerini ve standart hizmeti tamamlama; mevcut ayarlara ve lisans durumuna dokunmama.
+* **Destek Masası:** İşletmelerin açtığı talepleri öncelik/kategori/durum ile görme, yanıtlama ve çözüm durumunu güncelleme. Açık talep sayısı menüde canlı rozet olarak görünür.
 * **Fiyatlandırma & Sistem Ayarları:** Paket fiyatlarını (Temel, Gelişmiş) yönetim panelinden anlık ayarlama.
-* **WhatsApp Cloud API Durumu:** Sağlayıcı bağlantı durumunu, token ve telefon numarası ID yapılandırmasını denetleme.
+* **WhatsApp Cloud API Yönetimi:** Sağlayıcı bağlantısı, telefon numarası ID, Business Account ID, şablon ve erişim anahtarı yalnızca yönetici panelinden yönetilir. Anahtar istemciye veya işletme paneline dönmez.
 
 ### B. İşletme Portalı (B2B Müşteriler)
 1. **Genel Bakış:** Bugünkü randevular, bekleyen talepler, kayıtlı müşteri sayısı, ortalama değerlendirme puanı, hızlı bağlantı kopyalama ve QR kod görüntüleyici.
@@ -46,6 +50,10 @@ Sistem sunucu ve veritabanı düzeyinde kesin olarak ayrılmış 3 ana kullanım
 8. **Lisans & Paket Durumu:**
    * 15 günlük deneme süresi geri sayımı (sunucu zamanına göre, sıfırlanamaz).
    * Lisans anahtarı aktivasyon formu.
+9. **Destek Masası:**
+   * İşletme portalinden her zaman yeni destek talebi oluşturma (konu, kategori, öncelik, mesaj).
+   * Kendi taleplerini, durumlarını ve yönetici yanıtlarını görme.
+   * Talep oluşturulduğunda yöneticiye canlı bildirim düşer.
 
 ### C. Müşteriye Açık Randevu & Değerlendirme Sayfası
 * **Erişim:** İşletmeye özel benzersiz bağlantı (`/?r=<booking_link>`) veya QR kod ile açılır. Müşterinin hesap açması gerekmez.
@@ -61,10 +69,11 @@ Sistem sunucu ve veritabanı düzeyinde kesin olarak ayrılmış 3 ana kullanım
 
 * **Marka:** **Smart Planner** (kesinlikle "Prime" adı kullanılmamıştır).
 * **3 Farklı Tema:**
-  1. ☀️ **Aydınlık (Light Modern):** Zümrüt yeşili vurgular ve temiz açık yüzeyler.
-  2. 🌙 **Karanlık (Dark Slate):** Göz yormayan koyu arduvaz ve canlı yeşil detaylar.
-  3. 🌿 **Doğa (Forest Nature):** Derin orman tonları ve organik yeşiller.
+  1. ☀️ **Aydınlık (Light Modern):** Beyaz yüzeyler, lacivert metin ve tek mavi vurgu.
+  2. 🌙 **Karanlık (Dark Slate):** Göz yormayan lacivert zemin ve yumuşak mavi detaylar.
+  3. 🩶 **Titanyum (Titanium):** Gri-mavi yüzeyler ve sakin mavi vurgular.
   * *Tema tercihi `localStorage` üzerinden kalıcı olarak saklanır.*
+* **Nötr Marka Varlıkları:** `assets/logo-business.svg`, `assets/logo-admin.svg`, `favicon.svg` ve `logo.svg`; üç temada da okunabilen tek renk mavi/lacivert zemin ve beyaz glyph kullanır. İşletme ve yönetici markaları ayrı kalır.
 * **PWA & Mobil Uyumluluk:** `manifest.webmanifest`, `sw.js` (Service Worker), mobil ana ekrana eklenebilme (Standalone mod), dokunmatik cihazlara tam uyumlu responsive grid.
 
 ---
@@ -72,7 +81,8 @@ Sistem sunucu ve veritabanı düzeyinde kesin olarak ayrılmış 3 ana kullanım
 ## 💬 WhatsApp Business Cloud API Entegrasyonu
 
 * Gerçek Meta Graph API (`https://graph.facebook.com/v19.0/{phone_id}/messages`) entegrasyonu hazırlandı (`api/whatsapp/send.js`).
-* Güvenli sunucu ortam değişkenleri (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`).
+* Sağlayıcı ayarları öncelikle yönetici panelinden `whatsapp_settings` tablosuna yazılır; ortam değişkenleri (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) yalnızca yedek/ilk kurulum içindir.
+* Erişim anahtarı hiçbir zaman işletme paneline veya tarayıcıya gönderilmez; işletme yalnızca bağlantının etkin olup olmadığını görür.
 * Randevudan 24 saat önce otomatik hatırlatma kuyruğu (`whatsapp_logs`).
 * **Dürüst Durum Bildirimi:** API bilgileri tanımlanmadığında sistem mesaj gönderilmiş gibi yapmaz; "Yapılandırma Bekleniyor" durumunda kuyrukta tutar.
 * **Zamanlanmış Görev (Cron):** Vercel Cron uyumlu `api/cron/whatsapp-reminders.js` ile iptal edilmiş randevular filtrelenir ve mükerrer gönderim önlenir.
@@ -81,17 +91,19 @@ Sistem sunucu ve veritabanı düzeyinde kesin olarak ayrılmış 3 ana kullanım
 
 ## 🗄️ Veritabanı ve Supabase Kurulumu
 
-Projede yer alan `supabase/migrations/20261113000000_smart_planner_core.sql` dosyası tüm şemayı içerir:
+Supabase şeması üç migration dosyasından oluşur ve **bu sırayla** çalıştırılmalıdır:
+
+1. `supabase/migrations/20261113000000_smart_planner_core.sql` — tablolar, temel RLS, keşfet rehberi ve resmi yönetici e-postası.
+2. `supabase/migrations/20261114000000_complete_rpc_and_rls.sql` — uygulamanın çağırdığı tüm RPC'ler (randevu, takip, yorum yanıtı, lisans, yönetici metrikleri), tenant RLS politikaları ve otomatik müşteri/bildirim tetikleyicileri.
+3. `supabase/migrations/20261115000000_manager_ops_support_whatsapp.sql` — Business 360 detay/düzenleme/kurulum RPC'leri, destek talepleri ve RLS'i, yöneticiye özel WhatsApp ayarları.
+
+Adımlar:
 
 1. Supabase Dashboard'unuza gidin.
 2. **SQL Editor** menüsünü açın.
-3. `supabase/migrations/20261113000000_smart_planner_core.sql` dosyasının içeriğini yapıştırın ve **Run** butonuna basın.
-4. Yönetici e-posta adresinizi tanımlamak için:
-   ```sql
-   INSERT INTO public.system_managers (email) 
-   VALUES ('sizin_epostaniz@example.com') 
-   ON CONFLICT DO NOTHING;
-   ```
+3. Migration dosyalarını sırayla yapıştırıp **Run** butonuna basın.
+4. Supabase **Authentication → Users** altında resmi yönetici hesabını (`kelemciengincan@gmail.com`) oluşturun. Aynı e-posta core migration içinde `system_managers` tablosuna eklenir; `is_manager()` yetkisi bu tablodan doğrulanır.
+5. İşletmelerin destek talebi oluşturabilmesi ve yöneticiye WhatsApp ayarlarının yazılabilmesi için üçüncü migration'ın uygulandığını doğrulayın.
 
 ---
 
@@ -99,11 +111,11 @@ Projede yer alan `supabase/migrations/20261113000000_smart_planner_core.sql` dos
 
 Sistem hem bağımsız yerel mock sunucusuyla hem de canlı Supabase bağlantısıyla çalışacak hibrit mimaridedir.
 
-### 1. Testleri Çalıştırma (11 Kritik Senaryo)
+### 1. Testleri Çalıştırma (10 Kritik Senaryo)
 ```bash
 npm test
 ```
-*Tüm 11 senaryo (işletme kaydı, yönetici kontrolü, 15 gün deneme, veri izolasyonu, çakışma önleme, onay/ret, değerlendirme, raporlar, PWA, WhatsApp) otomatik test edilir.*
+*Tüm 10 senaryo (işletme kaydı, yönetici kontrolü, 15 gün deneme, veri izolasyonu, çakışma önleme, onay/ret, değerlendirme, raporlar, PWA, Business 360, destek masası ve yöneticiye özel WhatsApp) otomatik test edilir.*
 
 ### 2. Yerel Sunucuyu Başlatma
 ```bash
@@ -120,6 +132,8 @@ Proje Vercel için tam yapılandırılmıştır (`vercel.json`):
 * Saatlik WhatsApp hatırlatıcı cron işi otomatik devreye girer.
 * **Ortam Değişkenleri (Vercel Project Settings -> Environment Variables):**
   * `SUPABASE_URL`: Supabase proje adresiniz
-  * `SUPABASE_SERVICE_ROLE_KEY`: Supabase gizli servis anahtarınız (sunucu tarafında çalışır)
-  * `WHATSAPP_TOKEN`: Meta WhatsApp Cloud API erişim anahtarı (isteğe bağlı)
-  * `WHATSAPP_PHONE_NUMBER_ID`: WhatsApp Business telefon ID (isteğe bağlı)
+  * `SUPABASE_SERVICE_ROLE_KEY`: Supabase gizli servis anahtarınız (sunucu tarafında çalışır; WhatsApp ayarlarını okur/yazar)
+  * `WHATSAPP_TOKEN`: Meta WhatsApp Cloud API erişim anahtarı (isteğe bağlı yedek; kalıcı ayar yönetici panelinden yapılır)
+  * `WHATSAPP_PHONE_NUMBER_ID`: WhatsApp Business telefon ID (isteğe bağlı yedek)
+
+> Yönetici panelindeki WhatsApp ayarları için üçüncü migration uygulanmış olmalıdır. Canlı Supabase projesi eski şemadaysa Business 360, destek masası ve WhatsApp yönetimi çalışmaz; önce migration'ı uygulayın.

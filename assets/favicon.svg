@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <filter id="favShadow" x="-10%" y="-10%" width="130%" height="140%">
-      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#255d3a" flood-opacity="0.3"/>
-    </filter>
+    <linearGradient id="fb" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#7AA2FF"/>
+      <stop offset="1" stop-color="#4A7CF0"/>
+    </linearGradient>
   </defs>
-  <rect x="6" y="6" width="52" height="52" rx="14" fill="#205c44" filter="url(#favShadow)"/>
-  <path d="M20 32.5L28 40.5L44 22" stroke="#e0f6b4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#fb)"/>
+  <rect x="15" y="17" width="34" height="31" rx="7" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+  <path d="M15 26h34" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M23 13v7M41 13v7" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="39" cy="39" r="8" fill="#FFFFFF"/>
+  <path d="M35.4 39.2l2.5 2.5 5-5.2" fill="none" stroke="#5B8DEF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

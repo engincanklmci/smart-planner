@@ -27,7 +27,8 @@ const state = {
   theme: localStorage.getItem('sp_theme') || 'light',
   exploreCategory: 'Tümü',
   exploreQuery: '',
-  adminUnreadCount: 0
+  adminUnreadCount: 0,
+  managerBusinessId: null
 };
 
 try {
@@ -40,6 +41,53 @@ try {
 // ==========================================================================
 // YARDIMCI VE BİLDİRİM FONKSİYONLARI
 // ==========================================================================
+
+const SUPPORT_STATUS = {
+  open: { label: 'Açık', cls: 'ticket-open' },
+  in_progress: { label: 'İşlemde', cls: 'ticket-progress' },
+  resolved: { label: 'Çözüldü', cls: 'ticket-resolved' },
+  closed: { label: 'Kapatıldı', cls: 'ticket-closed' }
+};
+const SUPPORT_CATEGORY = {
+  setup: 'Kurulum',
+  billing: 'Faturalama',
+  whatsapp: 'WhatsApp',
+  technical: 'Teknik',
+  other: 'Diğer'
+};
+const SUPPORT_PRIORITY = {
+  low: 'Düşük',
+  normal: 'Normal',
+  high: 'Yüksek',
+  urgent: 'Acil'
+};
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function daysLeft(isoStr) {
+  if (!isoStr) return null;
+  return Math.max(0, Math.ceil((new Date(isoStr).getTime() - Date.now()) / 86400000));
+}
+
+async function adminFetch(path, options = {}) {
+  const res = await fetch(path, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}),
+      ...(options.headers || {})
+    }
+  });
+  const text = await res.text();
+  let body = {};
+  try { body = text ? JSON.parse(text) : {}; } catch (e) { body = { message: text }; }
+  if (!res.ok) throw new Error(body.message || body.error || 'İşlem tamamlanamadı.');
+  return body;
+}
 
 function toast(message, type = 'info') {
   const container = document.getElementById('toast-container');
@@ -76,6 +124,39 @@ function formatTime(isoStr) {
   });
 }
 
+// Randevu durumlarını güvenli CSS sınıfına çevirir (Türkçe karakterler dahil)
+function statusClass(status) {
+  const map = {
+    'Bekliyor': 'st-bekliyor',
+    'Onaylandı': 'st-onaylandi',
+    'Geldi': 'st-geldi',
+    'Tamamlandı': 'st-tamamlandi',
+    'Gelmedi': 'st-gelmedi',
+    'İptal': 'st-iptal'
+  };
+  return map[status] || 'st-iptal';
+}
+
+function localDateStr(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function initials(name) {
+  return (name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(p => p.charAt(0).toLocaleUpperCase('tr-TR'))
+    .join('');
+}
+
+function logoSrc(kind) {
+  return kind === 'admin' ? '/assets/logo-admin.svg' : '/assets/logo-business.svg';
+}
+
 // Apple HIG Vektör İkon Üreteci (SVG)
 function svgIcon(name, size = 18, extraClass = '') {
   const s = size;
@@ -106,6 +187,10 @@ function svgIcon(name, size = 18, extraClass = '') {
     refresh: `<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 21h5v-5"></path>`,
     eye: `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle>`,
     qr: `<rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path>`,
+    lifeBuoy: `<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"></line><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"></line><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"></line><line x1="9.17" y1="14.83" x2="4.93" y2="19.07"></line>`,
+    message: `<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>`,
+    shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>`,
+    settings: `<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51H21a2 2 0 0 1 0 4h-.09c-.66 0-1.26.39-1.51 1z"></path>`,
     lock: `<rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>`,
     user: `<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>`
   };
@@ -251,13 +336,22 @@ async function init() {
 async function loadCurrentOrg() {
   try {
     const orgs = await api('/rest/v1/organizations?select=*');
-    if (orgs && orgs.length > 0) {
-      state.currentOrg = orgs[0];
-    } else {
-      state.currentOrg = null;
-    }
+    state.currentOrg = orgs && orgs.length > 0 ? orgs[0] : null;
+    return true;
   } catch (e) {
     console.error('İşletme yüklenemedi:', e);
+    // Geçersiz/süresi dolmuş oturumda boş işletme kurulumu gösterme.
+    if (/oturum|401|jwt|token/i.test(e.message || '')) {
+      localStorage.removeItem('sp_token');
+      localStorage.removeItem('sp_user');
+      state.token = '';
+      state.user = null;
+      state.currentOrg = null;
+      state.activeView = 'landing';
+      render();
+      return false;
+    }
+    return true;
   }
 }
 
@@ -279,10 +373,23 @@ function render() {
   const userNav = document.getElementById('user-nav-actions');
   const userBadge = document.getElementById('user-badge');
 
+  const isAdminView = state.activeView === 'manager' || (state.activeView === 'auth' && state.role === 'manager');
+  const brandMark = document.getElementById('brand-mark');
+  const brandRole = document.getElementById('brand-role');
+  if (brandMark) brandMark.src = logoSrc(isAdminView ? 'admin' : 'business');
+  if (brandRole) {
+    brandRole.textContent = isAdminView
+      ? 'Yönetim Paneli'
+      : (state.activeView === 'landing' || state.activeView === 'explore' || state.activeView === 'booking'
+        ? 'Randevu Platformu'
+        : 'İşletme Portalı');
+  }
+  document.body.setAttribute('data-portal', isAdminView ? 'admin' : 'business');
+
   if (state.user && state.token) {
     userNav.style.display = 'flex';
-    userBadge.style.display = 'inline-flex';
-    userBadge.innerHTML = `<span>●</span> ${state.user.email} (${state.role === 'manager' ? 'Yönetici' : 'İşletme'})`;
+    const roleLabel = state.role === 'manager' ? 'Yönetici' : 'İşletme';
+    userBadge.innerHTML = `<span class="user-avatar">${initials(state.user.email)}</span><span class="user-email">${state.user.email}</span><span class="user-role">${roleLabel}</span>`;
   } else {
     userNav.style.display = 'none';
   }
@@ -318,35 +425,59 @@ function render() {
 // --------------------------------------------------------------------------
 function renderLanding(container) {
   const shell = document.createElement('div');
-  shell.className = 'landing-shell';
 
   shell.innerHTML = `
-    <div class="landing-hero">
-      <h1>Randevularınızı kolayca planlayın,<br><span>işinizi büyütün.</span></h1>
-      <p>Kuaför, güzellik merkezi, klinik, danışmanlık ve servis işletmeleri için sade ve profesyonel randevu takvimi.</p>
+    <div class="landing">
+      <section class="landing-hero">
+        <span class="eyebrow"><span class="dot"></span>Randevu yönetimi</span>
+        <h1>Randevu defteriniz,<br><em>artık daha sade.</em></h1>
+        <p class="lead">Talepleri onaylayın, takvimi yönetin ve müşterilerinizi hatırlayın. Kuaförden kliniğe, işletmenizin günü tek panelde.</p>
+        <div class="landing-cta">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-choice-explore">Randevu al ${svgIcon('arrowRight', 15)}</button>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-choice-business">İşletme girişi</button>
+        </div>
+        <ul class="landing-points">
+          <li>${svgIcon('check', 14)} 15 gün ücretsiz</li>
+          <li>${svgIcon('check', 14)} Çift randevu koruması</li>
+          <li>${svgIcon('check', 14)} WhatsApp hatırlatmaları</li>
+        </ul>
+      </section>
+
+      <aside class="portal-stack" aria-label="Giriş seçenekleri">
+        <button type="button" class="portal-tile" id="btn-choice-business-2">
+          <img src="/assets/logo-business.svg" alt="">
+          <span class="portal-tile-body">
+            <span class="portal-tile-title">İşletme Portalı <span>B2B</span></span>
+            <p>Takvim, hizmetler, müşteriler ve performans.</p>
+          </span>
+          ${svgIcon('arrowRight', 17, 'tile-arrow')}
+        </button>
+
+        <button type="button" class="portal-tile admin" id="btn-choice-manager">
+          <img src="/assets/logo-admin.svg" alt="">
+          <span class="portal-tile-body">
+            <span class="portal-tile-title">Yönetim Paneli <span>Sistem</span></span>
+            <p>İşletme metrikleri, lisanslar ve canlı hareketler.</p>
+          </span>
+          ${svgIcon('arrowRight', 17, 'tile-arrow')}
+        </button>
+
+        <div class="portal-note">
+          <span>Randevunuzu mu sorgulayacaksınız?</span>
+          <button type="button" id="btn-choice-explore-2">Takip kodu ile sorgula</button>
+        </div>
+      </aside>
     </div>
 
-    <div class="landing-cards">
-      <div class="landing-card" id="btn-choice-explore">
-        <div class="landing-card-icon" style="background:#eef5ff; color:#0060e6;">${svgIcon('search', 20)}</div>
-        <h3>Randevu Al</h3>
-        <p>Kayıtlı işletmeleri inceleyin, müsait saatleri görüp anında randevunuzu oluşturun.</p>
-        <span class="action-label">İşletmeleri Keşfet ›</span>
+    <div class="landing-strip">
+      <div class="strip-copy">
+        ${svgIcon('clock', 15)}
+        <span><strong>Randevu takibi</strong> — işletmenin verdiği takip koduyla durumunuzu görün.</span>
       </div>
-
-      <div class="landing-card" id="btn-choice-business">
-        <div class="landing-card-icon" style="background:#ecfdf5; color:#10b981;">${svgIcon('building', 20)}</div>
-        <h3>İşletme Portalı</h3>
-        <p>Randevu takviminizi yönetin, gelen talepleri onaylayın ve müşteri listenizi takip edin.</p>
-        <span class="action-label" style="color:#10b981;">İşletme Girişi / Kayıt ›</span>
-      </div>
-
-      <div class="landing-card" id="btn-choice-manager">
-        <div class="landing-card-icon" style="background:#f1f5f9; color:#475569;">${svgIcon('lock', 20)}</div>
-        <h3>Yönetici Girişi</h3>
-        <p>Sistem genelini denetleyin, işletme metriklerini ve lisans anahtarlarını kontrol edin.</p>
-        <span class="action-label" style="color:#475569;">Yönetici Girişi ›</span>
-      </div>
+      <form id="landing-code-form">
+        <input type="text" id="landing-code-input" placeholder="SP-XXXXXX" maxlength="12" aria-label="Randevu takip kodu">
+        <button type="submit" class="btn btn-secondary">Sorgula</button>
+      </form>
     </div>
   `;
 
@@ -357,17 +488,35 @@ function renderLanding(container) {
     render();
   };
 
-  shell.querySelector('#btn-choice-business').onclick = () => {
+  shell.querySelector('#btn-choice-explore-2').onclick = () => {
+    state.activeView = 'explore';
+    render();
+  };
+
+  const openBusiness = () => {
     state.role = 'business';
     state.activeView = 'auth';
     state.authMode = 'signin';
     render();
   };
 
+  shell.querySelector('#btn-choice-business').onclick = openBusiness;
+  shell.querySelector('#btn-choice-business-2').onclick = openBusiness;
+
   shell.querySelector('#btn-choice-manager').onclick = () => {
     state.role = 'manager';
     state.activeView = 'auth';
     state.authMode = 'signin';
+    render();
+  };
+
+  shell.querySelector('#landing-code-form').onsubmit = (e) => {
+    e.preventDefault();
+    const code = shell.querySelector('#landing-code-input').value.trim().toUpperCase();
+    if (!code) return toast('Lütfen takip kodunuzu girin.', 'warning');
+    state.bookingKey = '';
+    state.bookingCode = code;
+    state.activeView = 'booking';
     render();
   };
 }
@@ -377,17 +526,21 @@ function renderLanding(container) {
 // --------------------------------------------------------------------------
 async function renderExploreDirectory(container) {
   container.innerHTML = `
-    <div class="explore-header">
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-back-landing" style="margin-bottom:16px;">${svgIcon('arrowLeft', 14)} Ana Sayfaya Dön</button>
-      <h1>İşletmeleri Keşfedin & <span>Randevu Alın</span></h1>
-      <p style="color:var(--text-muted); max-width:540px; margin:0 auto 20px;">
-        Sistemimizde kayıtlı kuaför, klinik, danışmanlık ve güzellik merkezlerinin vitrin fotoğraflarını, puanlarını ve hizmetlerini inceleyin.
-      </p>
+    <div class="explore-shell">
+      <div class="row-between" style="margin-bottom:18px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-landing">${svgIcon('arrowLeft', 14)} Ana sayfa</button>
+        <span class="faint" style="font-size:11px;">Smart Planner · randevu platformu</span>
+      </div>
+
+      <div class="explore-header">
+        <h1>İşletmeler & <span>randevu</span></h1>
+        <p>Kayıtlı işletmeleri inceleyin, müsait saatleri görüp talebinizi bırakın.</p>
+      </div>
 
       <!-- Arama Çubuğu -->
       <div class="explore-search-bar">
         <span style="color:var(--text-faint); margin-left:10px; display:flex; align-items:center;">${svgIcon('search', 18)}</span>
-        <input type="text" id="explore-input" placeholder="İşletme adı, hizmet (örn: Saç Kesimi) veya semt ara…" value="${state.exploreQuery}">
+        <input type="text" id="explore-input" placeholder="İşletme, hizmet veya semt ara" value="${state.exploreQuery}">
         <button type="button" class="btn btn-primary btn-sm" id="btn-search-explore">Ara</button>
       </div>
 
@@ -398,19 +551,17 @@ async function renderExploreDirectory(container) {
         `).join('')}
       </div>
 
-      <!-- Rezervasyon Kodu ile Hızlı Sorgulama Çubuğu -->
-      <div style="max-width:540px; margin:0 auto 30px; background:var(--bg-inset); padding:10px 16px; border-radius:var(--radius-full); display:flex; align-items:center; justify-content:space-between; font-size:13px;">
+      <div class="quick-check">
         <span>Zaten bir randevunuz var mı?</span>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="quick-code-input" placeholder="SP-XXXXXX" style="width:120px; padding:4px 10px; font-size:12px; border-radius:var(--radius-full);">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-quick-check">${svgIcon('check', 13)} Sorgula</button>
-        </div>
+        <form id="quick-code-form">
+          <input type="text" id="quick-code-input" placeholder="SP-XXXXXX" maxlength="12" aria-label="Takip kodu">
+          <button type="submit" class="btn btn-secondary btn-sm">${svgIcon('check', 13)} Sorgula</button>
+        </form>
       </div>
-    </div>
 
-    <!-- İşletme Kartları Grid -->
-    <div class="directory-grid" id="directory-cards-container">
-      <div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-muted);">İşletmeler yükleniyor…</div>
+      <div class="directory-grid" id="directory-cards-container">
+        <div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-muted);">İşletmeler yükleniyor…</div>
+      </div>
     </div>
   `;
 
@@ -419,9 +570,11 @@ async function renderExploreDirectory(container) {
     render();
   };
 
-  container.querySelector('#btn-quick-check').onclick = () => {
+  container.querySelector('#quick-code-form').onsubmit = (e) => {
+    e.preventDefault();
     const code = container.querySelector('#quick-code-input').value.trim();
     if (!code) return toast('Lütfen rezervasyon takip kodunuzu girin.', 'warning');
+    state.bookingKey = '';
     state.bookingCode = code.toUpperCase();
     state.activeView = 'booking';
     render();
@@ -453,8 +606,8 @@ async function loadDirectoryBusinesses(container) {
     const list = await api('/rest/v1/rpc/public_directory', {
       method: 'POST',
       body: JSON.stringify({
-        query: state.exploreQuery,
-        category: state.exploreCategory
+        p_query: state.exploreQuery,
+        p_category: state.exploreCategory
       })
     });
 
@@ -470,13 +623,14 @@ async function loadDirectoryBusinesses(container) {
     }
 
     cardsContainer.innerHTML = list.map(org => {
-      const cover = org.cover_url || 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=800&q=80';
-      const logo = org.logo_url || 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=240&q=80';
-
       return `
         <div class="directory-card">
-          <div class="directory-cover" style="background-image: url('${cover}');">
-            <div class="directory-logo-badge" style="background-image: url('${logo}');"></div>
+          <div class="directory-cover">
+            ${org.cover_url ? `<img src="${org.cover_url}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+            <div class="directory-logo-badge">
+              <span>${initials(org.name)}</span>
+              ${org.logo_url ? `<img src="${org.logo_url}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+            </div>
           </div>
           <div class="directory-body">
             <h3>${org.name}</h3>
@@ -526,84 +680,92 @@ async function loadDirectoryBusinesses(container) {
 // 3. AUTH VIEW (GİRİŞ & KAYIT)
 // --------------------------------------------------------------------------
 function renderAuth(container) {
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.style.maxWidth = '460px';
-  card.style.margin = '40px auto';
+  const shell = document.createElement('div');
+  shell.className = 'auth-shell';
 
   const isManager = state.role === 'manager';
+  const isSignup = state.authMode === 'signup';
+  const isForgot = state.authMode === 'forgot';
 
-  card.innerHTML = `
-    <button type="button" class="btn btn-ghost btn-sm" id="btn-auth-back" style="margin-bottom: 20px;">${svgIcon('arrowLeft', 14)} Geri dön</button>
-    
-    <div style="margin-bottom: 20px;">
-      <span class="hero-pill" style="margin-bottom: 8px; ${isManager ? 'background:var(--success-light); color:var(--success); border-color:transparent;' : ''}">
-        ${isManager ? 'SİSTEM YÖNETİCİSİ GİRİŞİ' : 'İŞLETME PORTALI'}
-      </span>
-      <h2 style="font-family: var(--font-heading); font-size: 24px; font-weight: 800; letter-spacing:-0.5px;" id="auth-title">
-        ${state.authMode === 'signup' ? '15 Günlük Denemenizi Başlatın' : (state.authMode === 'forgot' ? 'Şifre Sıfırlama' : 'Giriş Yapın')}
-      </h2>
-      <p style="color: var(--text-muted); font-size: 13.5px; margin-top: 4px;">
-        ${isManager ? 'Yönetici alanı yalnızca yetkilendirilmiş sistem yöneticisine açıktır.' : 'Smart Planner ile randevularınızı, müşterilerinizi ve ekibinizi yönetin.'}
-      </p>
+  shell.innerHTML = `
+    <div class="auth-art">
+      <img src="${logoSrc(isManager ? 'admin' : 'business')}" alt="">
+      <div class="auth-art-kicker">${isManager ? 'Sistem Yönetimi' : 'İşletme Portalı'}</div>
+      <h2>${isManager ? 'Platformun tamamı, tek panelde.' : 'İşletmenizin günü, tek ekranda.'}</h2>
+      <p>${isManager ? 'İşletme sağlığı, lisans anahtarları ve canlı hareketler tek ekranda.' : 'Talepleri onaylayın, takvimi yönetin ve müşterilerinizi hatırlayın.'}</p>
+      <ul>
+        <li>${svgIcon('check', 14)} ${isManager ? 'İşletme ve lisans metrikleri' : 'Ay, hafta ve gün takvimi'}</li>
+        <li>${svgIcon('check', 14)} ${isManager ? 'Canlı kayıt ve giriş akışı' : 'Müşteri geçmişi ve notlar'}</li>
+        <li>${svgIcon('check', 14)} ${isManager ? 'Teklif ve fiyat yönetimi' : 'WhatsApp hatırlatma kuyruğu'}</li>
+      </ul>
     </div>
 
-    ${!isManager ? `
-      <div class="tab-group" style="width:100%;">
-        <button type="button" class="tab-btn ${state.authMode === 'signin' ? 'active' : ''}" id="tab-auth-signin" style="flex:1;">Giriş Yap</button>
-        <button type="button" class="tab-btn ${state.authMode === 'signup' ? 'active' : ''}" id="tab-auth-signup" style="flex:1;">Hesap Oluştur</button>
-      </div>
-    ` : ''}
+    <div class="auth-panel">
+      <button type="button" class="btn btn-ghost btn-sm auth-back" id="btn-auth-back">${svgIcon('arrowLeft', 14)} Geri dön</button>
 
-    <form id="auth-form">
-      <div class="form-group">
-        <label for="auth-email">E-posta Adresi</label>
-        <input type="email" id="auth-email" required autocomplete="email" placeholder="${isManager ? 'yonetici@smartplanner.com' : 'ornek@isletme.com'}">
-      </div>
+      <span class="hero-pill">${isManager ? 'Sistem yöneticisi' : 'İşletme hesabı'}</span>
+      <h2 id="auth-title">
+        ${isSignup ? 'Ücretsiz denemenizi başlatın' : (isForgot ? 'Şifrenizi sıfırlayın' : 'Tekrar hoş geldiniz')}
+      </h2>
+      <p class="auth-sub">
+        ${isManager ? 'Bu alan yalnızca yetkili sistem yöneticisine açıktır.' : (isSignup ? '15 gün boyunca tüm özellikler ücretsiz. Kart bilgisi gerekmez.' : 'Devam etmek için işletme hesabınızla giriş yapın.')}
+      </p>
 
-      ${state.authMode !== 'forgot' ? `
-        <div class="form-group">
-          <label for="auth-pass">Şifre</label>
-          <input type="password" id="auth-pass" required autocomplete="${state.authMode === 'signup' ? 'new-password' : 'current-password'}" minlength="6" placeholder="Şifrenizi girin">
+      ${!isManager && !isForgot ? `
+        <div class="tab-group" style="width:100%; gap:14px;">
+          <button type="button" class="tab-btn ${!isSignup ? 'active' : ''}" id="tab-auth-signin">Giriş yap</button>
+          <button type="button" class="tab-btn ${isSignup ? 'active' : ''}" id="tab-auth-signup">Hesap oluştur</button>
         </div>
       ` : ''}
 
-      ${state.authMode === 'signup' ? `
+      <form id="auth-form">
         <div class="form-group">
-          <label for="auth-org-name">İşletme Adınız</label>
-          <input type="text" id="auth-org-name" required placeholder="Örn: Elit Güzellik Salonu">
+          <label for="auth-email">E-posta adresi</label>
+          <input type="email" id="auth-email" required autocomplete="email" placeholder="${isManager ? 'yonetici@smartplanner.com' : 'ornek@isletme.com'}">
         </div>
-        <div class="form-group">
-          <label for="auth-category">İşletme Sektörü</label>
-          <select id="auth-category">
-            <option value="Güzellik & Saç Tasarım">Güzellik & Saç Tasarım (Kuaför/Berber)</option>
-            <option value="Danışmanlık & Sağlık">Danışmanlık & Terapi Merkezi</option>
-            <option value="Klinik & Estetik">Klinik & Medikal Estetik</option>
-            <option value="Oto Servis & Bakım">Oto Servis & Ekspertiz</option>
-            <option value="Spor & Diyet">Spor Salonu & Diyetisyen</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="auth-phone">İletişim Telefonu</label>
-          <input type="tel" id="auth-phone" required placeholder="0532 XXX XX XX">
-        </div>
-      ` : ''}
 
-      <button type="submit" class="btn btn-primary btn-block" id="btn-auth-submit" style="margin-top: 24px;">
-        ${state.authMode === 'signup' ? 'Hesabı Oluştur & Başla' : 'Giriş Yap'}
-      </button>
-    </form>
+        ${!isForgot ? `
+          <div class="form-group">
+            <label for="auth-pass">Şifre</label>
+            <input type="password" id="auth-pass" required autocomplete="${isSignup ? 'new-password' : 'current-password'}" minlength="6" placeholder="Şifrenizi girin">
+          </div>
+        ` : ''}
 
-    <div style="margin-top: 20px; text-align: center; font-size: 13px; color: var(--text-muted);">
-      ${state.authMode === 'signin' ? `
-        <a href="#" id="link-forgot-pass">Şifremi unuttum</a>
-      ` : `
-        <a href="#" id="link-back-signin">Zaten hesabınız var mı? Giriş yapın</a>
-      `}
+        ${isSignup ? `
+          <div class="form-group">
+            <label for="auth-org-name">İşletme adı</label>
+            <input type="text" id="auth-org-name" required placeholder="Örn: Elit Güzellik Salonu">
+          </div>
+          <div class="form-group">
+            <label for="auth-category">Sektör</label>
+            <select id="auth-category">
+              <option value="Güzellik & Saç Tasarım">Güzellik & Saç Tasarım (Kuaför/Berber)</option>
+              <option value="Danışmanlık & Sağlık">Danışmanlık & Terapi Merkezi</option>
+              <option value="Klinik & Estetik">Klinik & Medikal Estetik</option>
+              <option value="Oto Servis & Bakım">Oto Servis & Ekspertiz</option>
+              <option value="Spor & Diyet">Spor Salonu & Diyetisyen</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="auth-phone">İletişim telefonu</label>
+            <input type="tel" id="auth-phone" required placeholder="0532 XXX XX XX">
+          </div>
+        ` : ''}
+
+        <button type="submit" class="btn btn-primary btn-block" id="btn-auth-submit" style="margin-top: 18px;">
+          ${isSignup ? 'Hesabı oluştur' : (isForgot ? 'Sıfırlama bağlantısı gönder' : 'Giriş yap')}
+        </button>
+      </form>
+
+      <div class="auth-links">
+        ${!isForgot && !isSignup ? `<a href="#" id="link-forgot-pass">Şifremi unuttum</a>` : ''}
+        ${isSignup || isForgot ? `<a href="#" id="link-back-signin">Giriş ekranına dön</a>` : ''}
+      </div>
     </div>
   `;
 
-  container.appendChild(card);
+  container.appendChild(shell);
+  const card = shell;
 
   card.querySelector('#btn-auth-back').onclick = () => {
     state.activeView = 'landing';
@@ -702,7 +864,9 @@ function renderAuth(container) {
       toast(err.message, 'error');
     } finally {
       btn.disabled = false;
-      btn.textContent = state.authMode === 'signup' ? 'Hesabı Oluştur & Başla' : 'Giriş Yap';
+      btn.textContent = state.authMode === 'signup'
+        ? 'Hesabı oluştur'
+        : (state.authMode === 'forgot' ? 'Sıfırlama bağlantısı gönder' : 'Giriş yap');
     }
   };
 }
@@ -714,7 +878,8 @@ async function renderBusinessPortal(container) {
   container.innerHTML = '';
 
   if (!state.currentOrg) {
-    await loadCurrentOrg();
+    const loaded = await loadCurrentOrg();
+    if (!loaded) return;
   }
 
   const org = state.currentOrg;
@@ -757,48 +922,63 @@ async function renderBusinessPortal(container) {
   layout.className = 'portal-layout';
 
   layout.innerHTML = `
-    <!-- Calendly Style Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-org">
-        <div class="sidebar-org-inner">
-          <div class="sidebar-org-avatar">${(org.name || 'S').slice(0, 1).toUpperCase()}</div>
-          <h2>${org.name}</h2>
+        <div class="sidebar-org-avatar"><img src="${logoSrc('business')}" alt=""></div>
+        <div class="sidebar-org-inner" style="flex-direction:column; align-items:flex-start; gap:1px;">
+          <span class="org-label">İşletme</span>
+          <h2 title="${org.name}">${org.name}</h2>
         </div>
         <span class="license-pill ${org.plan}">
-          ${org.plan === 'trial' ? `${remainingDays} gün` : org.plan}
+          ${org.plan === 'trial' ? `${remainingDays} gün` : 'Aktif'}
         </span>
       </div>
 
-      <nav class="sidebar-nav">
-        <button type="button" class="nav-item ${state.businessTab === 'overview' ? 'active' : ''}" data-tab="overview">
-          ${svgIcon('calendar')} Randevular
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'calendar' ? 'active' : ''}" data-tab="calendar">
-          ${svgIcon('clock')} Takvim
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'services' ? 'active' : ''}" data-tab="services">
-          ${svgIcon('scissors')} Hizmetler
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'customers' ? 'active' : ''}" data-tab="customers">
-          ${svgIcon('users')} Müşteriler
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'profile' ? 'active' : ''}" data-tab="profile">
-          ${svgIcon('palette')} Vitrin & Profil
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'reviews' ? 'active' : ''}" data-tab="reviews">
-          ${svgIcon('star')} Değerlendirmeler
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'performance' ? 'active' : ''}" data-tab="performance">
-          ${svgIcon('trend')} Raporlar
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'notifications' ? 'active' : ''}" data-tab="notifications">
-          ${svgIcon('bell')} Bildirimler
-        </button>
-      </nav>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Operasyon</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item ${state.businessTab === 'overview' ? 'active' : ''}" data-tab="overview">
+            ${svgIcon('calendar')} Randevular
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'calendar' ? 'active' : ''}" data-tab="calendar">
+            ${svgIcon('clock')} Takvim
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'services' ? 'active' : ''}" data-tab="services">
+            ${svgIcon('scissors')} Hizmetler
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'customers' ? 'active' : ''}" data-tab="customers">
+            ${svgIcon('users')} Müşteriler
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">İlişkiler</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item ${state.businessTab === 'profile' ? 'active' : ''}" data-tab="profile">
+            ${svgIcon('palette')} Vitrin & Profil
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'reviews' ? 'active' : ''}" data-tab="reviews">
+            ${svgIcon('star')} Değerlendirmeler
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'performance' ? 'active' : ''}" data-tab="performance">
+            ${svgIcon('trend')} Raporlar
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'notifications' ? 'active' : ''}" data-tab="notifications">
+            ${svgIcon('bell')} Bildirimler
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'support' ? 'active' : ''}" data-tab="support">
+            ${svgIcon('lifeBuoy')} Destek
+          </button>
+        </nav>
+      </div>
 
       <div class="sidebar-footer">
-        <button type="button" class="btn btn-pill btn-block btn-sm" id="btn-sidebar-license">
-          ${svgIcon('key', 12)} Lisans & Paket
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-sidebar-public">
+          ${svgIcon('eye', 14)} Randevu sayfam
+        </button>
+        <button type="button" class="btn btn-pill btn-sm" id="btn-sidebar-license">
+          ${svgIcon('key', 12)} Lisans & paket
         </button>
       </div>
     </aside>
@@ -814,6 +994,11 @@ async function renderBusinessPortal(container) {
   const licBtn = layout.querySelector('#btn-sidebar-license');
   if (licBtn) {
     licBtn.onclick = () => loadBusinessTab('license');
+  }
+
+  const publicBtn = layout.querySelector('#btn-sidebar-public');
+  if (publicBtn) {
+    publicBtn.onclick = () => window.open(`/?r=${org.booking_link}`, '_blank', 'noopener');
   }
 
   async function loadBusinessTab(tabKey) {
@@ -847,6 +1032,9 @@ async function renderBusinessPortal(container) {
         break;
       case 'notifications':
         await renderBusinessNotifications(mainBox, org);
+        break;
+      case 'support':
+        await renderBusinessSupport(mainBox, org);
         break;
       case 'license':
         await renderBusinessLicense(mainBox, org);
@@ -884,45 +1072,50 @@ async function renderBusinessOverview(box, org) {
   const accents = ['accent-pink', 'accent-amber', 'accent-purple', 'accent-emerald', 'accent-blue'];
 
   box.innerHTML = `
-    <!-- Calendly Section Header -->
-    <div class="section-header">
-      <div class="section-header-title">
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">İşletme paneli</div>
         <h1>Randevular</h1>
+        <p class="page-sub">${new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })} · bugün ${todayAppts.length} randevu</p>
       </div>
-      <div class="section-header-actions">
-        <button type="button" class="btn btn-pill" id="btn-copy-booking-link">${svgIcon('copy', 13)} Sayfa Bağlantısı</button>
-        <button type="button" class="btn btn-pill" id="btn-show-qr">${svgIcon('qr', 13)} QR Kod</button>
-        <button type="button" class="btn btn-dark" id="btn-add-quick-appt">+ Yeni Randevu</button>
-      </div>
-    </div>
-
-    <!-- Metrikler -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <strong>${todayAppts.length}</strong>
-        <span>Bugünkü Randevular</span>
-      </div>
-      <div class="stat-card">
-        <strong style="color:var(--warning);">${pendingAppts.length}</strong>
-        <span>Bekleyen Talep</span>
-      </div>
-      <div class="stat-card">
-        <strong>${customers.length}</strong>
-        <span>Kayıtlı Müşteri</span>
-      </div>
-      <div class="stat-card">
-        <strong>${services.length}</strong>
-        <span>Tanımlı Hizmet</span>
+      <div class="page-actions">
+        <button type="button" class="btn btn-secondary" id="btn-open-public">${svgIcon('eye', 14)} Randevu sayfası</button>
+        <button type="button" class="btn btn-primary" id="btn-add-quick-appt">${svgIcon('plus', 14)} Yeni randevu</button>
       </div>
     </div>
 
-    <!-- Sekmeler: Gelen Talepler / Tüm Randevular -->
-    <div class="tab-group" style="margin-top:20px;">
-      <button type="button" class="tab-btn active" id="tab-sub-pending">Onay Bekleyenler (${pendingAppts.length})</button>
-      <button type="button" class="tab-btn" id="tab-sub-confirmed">Tüm Randevular (${confirmedAppts.length})</button>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Bugün</span><span class="kpi-icon">${svgIcon('calendar', 14)}</span></div>
+        <div class="kpi-value">${todayAppts.length}</div>
+        <div class="kpi-hint">randevu</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Onay bekleyen</span><span class="kpi-icon warn">${svgIcon('clock', 14)}</span></div>
+        <div class="kpi-value">${pendingAppts.length}</div>
+        <div class="kpi-hint">talep</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Müşteri</span><span class="kpi-icon">${svgIcon('users', 14)}</span></div>
+        <div class="kpi-value">${customers.length}</div>
+        <div class="kpi-hint">kayıtlı kişi</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Hizmet</span><span class="kpi-icon gold">${svgIcon('scissors', 14)}</span></div>
+        <div class="kpi-value">${services.length}</div>
+        <div class="kpi-hint">tanımlı</div>
+      </div>
     </div>
 
-    <div id="sub-pending-list" class="event-cards-list">
+    <div class="overview-grid">
+      <section class="panel">
+        <div class="panel-body">
+          <div class="tab-group">
+            <button type="button" class="tab-btn active" id="tab-sub-pending">Onay bekleyen (${pendingAppts.length})</button>
+            <button type="button" class="tab-btn" id="tab-sub-confirmed">Tüm randevular (${confirmedAppts.length})</button>
+          </div>
+
+          <div id="sub-pending-list" class="event-cards-list">
       ${pendingAppts.length === 0 ? `
         <div class="card" style="text-align:center; padding:32px; color:var(--text-faint);">
           Onay bekleyen randevu bulunmuyor.
@@ -936,7 +1129,7 @@ async function renderBusinessOverview(box, org) {
               <div class="event-card-info">
                 <div class="event-card-title">${a.customer_name} — ${a.service_name}</div>
                 <div class="event-card-meta">
-                  ${formatDate(a.starts_at)} · 📞 ${a.customer_phone}
+                  ${formatDate(a.starts_at)} · ${svgIcon('phone', 11)} ${a.customer_phone}
                   ${a.notes ? ` · <span style="color:var(--text-muted); font-style:italic;">"${a.notes}"</span>` : ''}
                 </div>
               </div>
@@ -965,7 +1158,7 @@ async function renderBusinessOverview(box, org) {
               <div class="event-card-info">
                 <div class="event-card-title">${a.customer_name} — ${a.service_name}</div>
                 <div class="event-card-meta">
-                  ${formatDate(a.starts_at)} · <span class="status-badge badge-${a.status.toLowerCase()}">${a.status}</span> · 📞 ${a.customer_phone}
+                  ${formatDate(a.starts_at)} · <span class="status-badge ${statusClass(a.status)}">${a.status}</span> · ${svgIcon('phone', 11)} ${a.customer_phone}
                 </div>
               </div>
               <div class="event-card-actions">
@@ -975,6 +1168,51 @@ async function renderBusinessOverview(box, org) {
           </div>
         `;
       }).join('')}
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel side-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Randevu sayfanız</div>
+            <div class="panel-sub">Müşteriler buradan talep bırakır</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="side-block">
+            <div class="side-label">Genel bağlantı</div>
+            <div class="side-url">${bookingUrl}</div>
+            <div class="side-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-booking-link">${svgIcon('copy', 13)} Kopyala</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-show-qr">${svgIcon('qr', 13)} QR</button>
+            </div>
+          </div>
+
+          <div class="side-block">
+            <div class="side-label">Bugünün ajandası</div>
+            <div class="agenda-mini">
+              ${todayAppts.length === 0 ? '<p class="faint" style="font-size:11.5px;">Bugün için kayıtlı randevu yok.</p>' : todayAppts.slice().sort((x, y) => x.starts_at.localeCompare(y.starts_at)).slice(0, 5).map(a => `
+                <div class="agenda-row">
+                  <time>${formatTime(a.starts_at)}</time>
+                  <div class="agenda-info">
+                    <strong>${a.customer_name}</strong>
+                    <span>${a.service_name}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="side-block">
+            <div class="side-label">Hızlı işlem</div>
+            <div class="stack-sm">
+              <button type="button" class="btn btn-secondary btn-sm btn-block" id="btn-open-public-2">${svgIcon('eye', 13)} Randevu sayfasını aç</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-block" id="btn-goto-calendar">${svgIcon('calendar', 13)} Takvime git</button>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
 
     <!-- QR Kod Modalı -->
@@ -1036,6 +1274,24 @@ async function renderBusinessOverview(box, org) {
     toast('Kopyalandı.', 'success');
   };
 
+  const openPublic = () => window.open(`/?r=${org.booking_link}`, '_blank', 'noopener');
+  box.querySelector('#btn-open-public').onclick = openPublic;
+  box.querySelector('#btn-open-public-2').onclick = openPublic;
+  box.querySelector('#btn-goto-calendar').onclick = () => {
+    state.businessTab = 'calendar';
+    renderBusinessPortal(document.getElementById('app'));
+  };
+
+  box.querySelectorAll('.btn-quick-view-appt').forEach(btn => {
+    btn.onclick = () => {
+      const appt = appts.find(a => a.id === btn.getAttribute('data-id'));
+      if (appt) state.calendarDate = new Date(appt.starts_at);
+      state.businessTab = 'calendar';
+      state.calendarView = 'day';
+      renderBusinessPortal(document.getElementById('app'));
+    };
+  });
+
   box.querySelectorAll('.btn-action-approve').forEach(btn => {
     btn.onclick = async () => {
       const id = btn.getAttribute('data-id');
@@ -1087,12 +1343,15 @@ function renderQRCode(targetEl, text) {
 // --------------------------------------------------------------------------
 async function renderBusinessProfileEditor(box, org) {
   box.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+    <div class="page-head">
       <div>
-        <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800;">Profil & Sayfa Tasarımı</h1>
-        <p style="color:var(--text-muted); font-size:14px;">Müşterilerinizin göreceği işletme vitrininizi ve fotoğraflarınızı özelleştirin:</p>
+        <div class="page-kicker">İlişkiler</div>
+        <h1>Vitrin & profil</h1>
+        <p class="page-sub">Müşterilerinizin randevu sayfasında göreceği bilgileri ve fotoğrafları düzenleyin.</p>
       </div>
-      <a href="/?r=${org.booking_link}" target="_blank" class="btn btn-secondary btn-sm">${svgIcon('eye', 14)} Sayfamı Önizle</a>
+      <div class="page-actions">
+        <a href="/?r=${org.booking_link}" target="_blank" rel="noopener" class="btn btn-secondary">${svgIcon('eye', 14)} Sayfamı önizle</a>
+      </div>
     </div>
 
     <form id="form-profile-editor">
@@ -1228,6 +1487,7 @@ async function renderBusinessProfileEditor(box, org) {
       });
       toast('İşletme profiliniz başarıyla güncellendi.', 'success');
       await loadCurrentOrg();
+      render();
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -1247,25 +1507,37 @@ async function renderBusinessCalendar(box, org) {
   const curDate = state.calendarDate;
 
   box.innerHTML = `
-    <div class="calendar-header">
-      <div class="calendar-nav">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-cal-prev">‹ Önceki</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-cal-today">Bugün</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-cal-next">Sonraki ›</button>
-        <h2 id="cal-month-title" style="margin-left: 8px;"></h2>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Operasyon</div>
+        <h1>Takvim</h1>
+        <p class="page-sub">Günlük akışı görün, boş saatlere tıklayarak randevu oluşturun.</p>
       </div>
-
-      <div style="display:flex; align-items:center; gap: 12px;">
-        <div class="calendar-view-modes">
-          <button type="button" class="calendar-view-btn ${viewMode === 'month' ? 'active' : ''}" data-mode="month">Ay</button>
-          <button type="button" class="calendar-view-btn ${viewMode === 'week' ? 'active' : ''}" data-mode="week">Hafta</button>
-          <button type="button" class="calendar-view-btn ${viewMode === 'day' ? 'active' : ''}" data-mode="day">Gün</button>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-new-appt">${svgIcon('plus', 14)} Randevu Ekle</button>
+      <div class="page-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cal-today">Bugün</button>
+        <button type="button" class="btn btn-primary" id="btn-new-appt">${svgIcon('plus', 14)} Randevu ekle</button>
       </div>
     </div>
 
-    <div id="calendar-view-container"></div>
+    <div class="calendar-shell">
+      <div class="calendar-header" style="padding:11px 14px; margin-bottom:0; border-bottom:1px solid var(--border-subtle);">
+        <div class="calendar-nav">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-cal-prev" aria-label="Önceki dönem">${svgIcon('arrowLeft', 13)}</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-cal-next" aria-label="Sonraki dönem">${svgIcon('arrowRight', 13)}</button>
+          <h2 id="cal-month-title"></h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap: 10px;">
+          <div class="calendar-view-modes">
+            <button type="button" class="calendar-view-btn ${viewMode === 'month' ? 'active' : ''}" data-mode="month">Ay</button>
+            <button type="button" class="calendar-view-btn ${viewMode === 'week' ? 'active' : ''}" data-mode="week">Hafta</button>
+            <button type="button" class="calendar-view-btn ${viewMode === 'day' ? 'active' : ''}" data-mode="day">Gün</button>
+          </div>
+          <span class="faint" style="font-size:10.5px;">${appts.length} kayıt</span>
+        </div>
+      </div>
+      <div id="calendar-view-container"></div>
+    </div>
 
     <div id="appt-modal" class="modal-backdrop" style="display:none;">
       <div class="modal-card">
@@ -1436,7 +1708,7 @@ async function renderBusinessCalendar(box, org) {
 function renderMonthGrid(targetEl, date, appts, onSelectAppt) {
   const grid = document.createElement('div');
   grid.className = 'calendar-grid';
-  const daysHeader = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  const daysHeader = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
   grid.innerHTML = `
     <div class="calendar-grid-header">
       ${daysHeader.map(d => `<div>${d}</div>`).join('')}
@@ -1471,7 +1743,7 @@ function renderMonthGrid(targetEl, date, appts, onSelectAppt) {
     const dayAppts = appts.filter(a => a.starts_at.startsWith(dayStr));
     dayAppts.forEach(a => {
       const chip = document.createElement('div');
-      chip.className = `calendar-event status-${a.status.toLowerCase()}`;
+      chip.className = `calendar-event ${statusClass(a.status)}`;
       chip.textContent = `${formatTime(a.starts_at)} ${a.customer_name} (${a.service_name})`;
       chip.onclick = (e) => { e.stopPropagation(); onSelectAppt(a); };
       dayCell.appendChild(chip);
@@ -1501,41 +1773,52 @@ function renderAgendaTimeline(targetEl, date, mode, appts, onSelectAppt) {
 
   let filtered = [];
   if (mode === 'day') {
-    const dStr = date.toISOString().split('T')[0];
+    const dStr = localDateStr(date);
     filtered = appts.filter(a => a.starts_at.startsWith(dStr));
+    filtered.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   } else {
     const startOfWeek = new Date(date);
     const day = startOfWeek.getDay() || 7;
     startOfWeek.setDate(startOfWeek.getDate() - day + 1);
     const endOfWeek = new Date(startOfWeek);
-    endOfWeek.setDate(endOfWeek.getDate() + 6);
+    endOfWeek.setDate(endOfWeek.getDate() + 7);
     filtered = appts.filter(a => {
       const aDate = new Date(a.starts_at);
-      return aDate >= startOfWeek && aDate <= endOfWeek;
+      return aDate >= startOfWeek && aDate < endOfWeek;
     });
+    filtered.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   }
 
   if (filtered.length === 0) {
     container.innerHTML = `
-      <div class="card" style="text-align:center; padding: 40px; color: var(--text-faint);">
-        Seçili dönemde kayıtlı randevu bulunmuyor.
+      <div class="empty-state">
+        <div class="empty-icon">${svgIcon('calendar', 19)}</div>
+        <strong>Bu dönem boş</strong>
+        Seçili tarihte kayıtlı randevu bulunmuyor.
       </div>
     `;
+    container.className = 'calendar-shell';
+    container.style.padding = '8px';
   } else {
+    container.style.padding = '10px';
     filtered.forEach(a => {
       const card = document.createElement('div');
-      card.className = 'card';
-      card.style.cssText = 'padding:14px 18px; display:flex; align-items:center; gap:16px; cursor:pointer;';
+      card.className = 'event-card';
+      card.style.cursor = 'pointer';
       card.innerHTML = `
-        <div style="font-family:var(--font-system); font-size:16px; font-weight:800; color:var(--primary); min-width:60px;">${formatTime(a.starts_at)}</div>
-        <div style="flex:1;">
-          <strong style="font-size:15px;">${a.customer_name}</strong>
-          <span class="status-badge badge-${a.status.toLowerCase()}" style="margin-left:8px;">${a.status}</span>
-          <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">
-            ${formatDate(a.starts_at, false)} · ${a.service_name} · 📞 ${a.customer_phone}
-          </p>
+        <div class="event-card-accent accent-emerald"></div>
+        <div class="event-card-body">
+          <div class="event-card-info">
+            <div class="event-card-title">${a.customer_name} — ${a.service_name}</div>
+            <div class="event-card-meta">
+              <strong style="color:var(--primary);">${formatTime(a.starts_at)}</strong> · ${formatDate(a.starts_at, false)} · ${svgIcon('phone', 11)} ${a.customer_phone}
+              <span class="status-badge ${statusClass(a.status)}">${a.status}</span>
+            </div>
+          </div>
+          <div class="event-card-actions">
+            <span class="btn btn-secondary btn-sm">Düzenle</span>
+          </div>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm">Düzenle</button>
       `;
       card.onclick = () => onSelectAppt(a);
       container.appendChild(card);
@@ -1553,46 +1836,61 @@ async function renderBusinessServices(box, org) {
   ]);
 
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Hizmetler ve Çalışma Saatleri</h1>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Operasyon</div>
+        <h1>Hizmetler & çalışma saatleri</h1>
+        <p class="page-sub">Süre ve fiyatlar randevu sayfasına, çalışma saatleri müsaitlik hesabına yansır.</p>
+      </div>
+    </div>
 
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px;" class="services-shell">
-      <div class="card">
-        <h2 style="font-family: var(--font-system); font-size: 18px; font-weight: 800; margin-bottom: 16px;">Hizmet Listesi</h2>
-        <form id="form-add-service" style="margin-bottom: 20px; background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-md);">
-          <div class="form-group">
-            <label for="new-svc-name">Hizmet Adı</label>
-            <input type="text" id="new-svc-name" required placeholder="Örn: Saç Kesimi">
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div class="form-group">
-              <label for="new-svc-duration">Süre (Dk)</label>
-              <input type="number" id="new-svc-duration" required min="5" max="480" value="30">
-            </div>
-            <div class="form-group">
-              <label for="new-svc-price">Fiyat (TL)</label>
-              <input type="number" id="new-svc-price" min="0" value="0">
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm btn-block">Hizmet Ekle</button>
-        </form>
-
-        <div style="display:flex; flex-direction:column; gap: 10px;">
-          ${services.map(s => `
-            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-subtle); padding:10px 14px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
-              <div>
-                <strong>${s.name}</strong>
-                <p style="font-size:12px; color:var(--text-muted);">${s.duration_minutes} dakika · ₺${s.price || 0}</p>
-              </div>
-              <button type="button" class="btn btn-danger btn-sm btn-del-svc" data-id="${s.id}">Sil</button>
-            </div>
-          `).join('')}
+    <div class="services-shell">
+      <section class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Hizmetler</div><div class="panel-sub">${services.length} hizmet tanımlı</div></div>
         </div>
-      </div>
+        <div class="panel-body">
+          <form id="form-add-service" class="subtle-box" style="margin-bottom:12px;">
+            <div class="form-group">
+              <label for="new-svc-name">Hizmet adı</label>
+              <input type="text" id="new-svc-name" required placeholder="Örn: Saç kesimi">
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <div class="form-group">
+                <label for="new-svc-duration">Süre (dk)</label>
+                <input type="number" id="new-svc-duration" required min="5" max="480" value="30">
+              </div>
+              <div class="form-group">
+                <label for="new-svc-price">Fiyat (₺)</label>
+                <input type="number" id="new-svc-price" min="0" value="0">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm btn-block">${svgIcon('plus', 13)} Hizmet ekle</button>
+          </form>
 
-      <div class="card">
-        <h2 style="font-family: var(--font-system); font-size: 18px; font-weight: 800; margin-bottom: 16px;">Haftalık Çalışma Saatleri</h2>
-        <div style="display:flex; flex-direction:column; gap: 8px;" id="bh-list-container"></div>
-      </div>
+          <div class="list-stack">
+            ${services.length === 0 ? '<div class="empty-state">Henüz hizmet eklenmedi.</div>' : services.map(s => `
+              <div class="list-row">
+                <div>
+                  <div class="row-title">${s.name}</div>
+                  <div class="row-sub">${s.duration_minutes} dakika · ₺${s.price || 0}</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm btn-del-svc" data-id="${s.id}">Sil</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Çalışma saatleri</div><div class="panel-sub">Kapalı günler randevuya açılmaz</div></div>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex; flex-direction:column; gap: 6px;" id="bh-list-container"></div>
+          <p class="faint" style="font-size:10.5px; margin-top:10px;">Saatler Europe/Istanbul diliminde uygulanır.</p>
+        </div>
+      </section>
     </div>
   `;
 
@@ -1628,20 +1926,20 @@ async function renderBusinessServices(box, org) {
   for (let i = 0; i < 7; i++) {
     const existing = businessHours.find(b => b.weekday === i);
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex; align-items:center; gap:8px; background:var(--bg-subtle); padding:8px 12px; border-radius:var(--radius-sm); font-size:13px;';
+    row.className = 'hours-row';
     const isClosed = existing ? existing.is_closed : (i === 0);
     const openVal = existing?.opens_at?.slice(0, 5) || '09:00';
     const closeVal = existing?.closes_at?.slice(0, 5) || '18:00';
 
     row.innerHTML = `
-      <strong style="width:75px;">${days[i]}</strong>
-      <label style="display:flex; align-items:center; gap:4px; font-size:12px; margin:0; cursor:pointer;">
+      <strong>${days[i]}</strong>
+      <label style="display:flex; align-items:center; gap:4px; font-size:10.5px; margin:0; cursor:pointer; text-transform:none; letter-spacing:0; color:var(--text-muted);">
         <input type="checkbox" id="bh-closed-${i}" ${isClosed ? 'checked' : ''} style="width:auto;"> Kapalı
       </label>
-      <input type="time" id="bh-open-${i}" value="${openVal}" style="width:85px; padding:4px 6px; font-size:12px;" ${isClosed ? 'disabled' : ''}>
-      <span>-</span>
-      <input type="time" id="bh-close-${i}" value="${closeVal}" style="width:85px; padding:4px 6px; font-size:12px;" ${isClosed ? 'disabled' : ''}>
-      <button type="button" class="btn btn-secondary btn-sm" id="bh-save-${i}" style="padding:4px 8px; font-size:11px; margin-left:auto;">Kaydet</button>
+      <input type="time" id="bh-open-${i}" value="${openVal}" ${isClosed ? 'disabled' : ''}>
+      <span class="faint">–</span>
+      <input type="time" id="bh-close-${i}" value="${closeVal}" ${isClosed ? 'disabled' : ''}>
+      <button type="button" class="btn btn-secondary btn-sm" id="bh-save-${i}">Kaydet</button>
     `;
 
     const closedCheckbox = row.querySelector(`#bh-closed-${i}`);
@@ -1675,89 +1973,459 @@ async function renderBusinessCustomers(box, org) {
   ]);
 
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Müşteriler (${customers.length})</h1>
-    <div class="card">
-      <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
-        <thead>
-          <tr style="border-bottom:2px solid var(--border-subtle); color:var(--text-muted); text-align:left;">
-            <th style="padding:10px;">Ad Soyad</th>
-            <th style="padding:10px;">Telefon</th>
-            <th style="padding:10px;">Toplam Ziyaret</th>
-            <th style="padding:10px;">İletişim İzni</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${customers.map(c => `
-            <tr style="border-bottom:1px solid var(--border-subtle);">
-              <td style="padding:10px; font-weight:700;">${c.name}</td>
-              <td style="padding:10px;">${c.phone}</td>
-              <td style="padding:10px;">${appts.filter(a => a.customer_phone === c.phone).length} kez</td>
-              <td style="padding:10px;">
-                <span class="status-badge ${c.consent_given ? 'badge-onaylandı' : 'badge-iptal'}">
-                  ${c.consent_given ? 'İzinli' : 'İzinsiz'}
-                </span>
-              </td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">İlişkiler</div>
+        <h1>Müşteriler</h1>
+        <p class="page-sub">${customers.length} kayıtlı müşteri · randevu geçmişinden otomatik oluşur.</p>
+      </div>
+      <div class="page-actions">
+        <div class="search-box" style="display:flex; align-items:center; gap:6px; background:var(--bg-surface); border:1px solid var(--border-medium); border-radius:var(--radius-full); padding:4px 10px;">
+          ${svgIcon('search', 14)}
+          <input type="search" id="cust-search" placeholder="İsim veya telefon ara" style="border:none; box-shadow:none; min-height:26px; padding:2px; width:190px; font-size:12px; background:transparent;">
+        </div>
+      </div>
     </div>
+
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Müşteri</th>
+              <th>Telefon</th>
+              <th>Ziyaret</th>
+              <th>Son randevu</th>
+              <th>İletişim izni</th>
+            </tr>
+          </thead>
+          <tbody id="cust-body">
+            ${customers.length === 0 ? '<tr><td colspan="5"><div class="empty-state">Henüz müşteri kaydı yok.</div></td></tr>' : customers.map(c => {
+              const mine = appts.filter(a => a.customer_phone === c.phone);
+              const last = mine[0]?.starts_at;
+              return `
+                <tr data-search="${(c.name + ' ' + c.phone).toLocaleLowerCase('tr-TR')}">
+                  <td>
+                    <div class="cell-person">
+                      <span class="cell-avatar">${initials(c.name)}</span>
+                      <span><span class="cell-strong">${c.name}</span>${c.notes ? `<small>${c.notes}</small>` : ''}</span>
+                    </div>
+                  </td>
+                  <td>${c.phone}</td>
+                  <td class="cell-num">${mine.length}</td>
+                  <td>${last ? formatDate(last, false) : '—'}</td>
+                  <td><span class="status-badge ${c.consent_given ? 'st-onaylandi' : 'st-iptal'}">${c.consent_given ? 'İzinli' : 'İzinsiz'}</span></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
   `;
+
+  const search = box.querySelector('#cust-search');
+  if (search) {
+    search.oninput = () => {
+      const q = search.value.trim().toLocaleLowerCase('tr-TR');
+      box.querySelectorAll('#cust-body tr[data-search]').forEach(tr => {
+        tr.style.display = tr.getAttribute('data-search').includes(q) ? '' : 'none';
+      });
+    };
+  }
 }
 
 async function renderBusinessReviews(box, org) {
   const reviews = await api(`/rest/v1/reviews?organization_id=eq.${org.id}&order=created_at.desc`);
+  const total = reviews.length;
+  const avg = total ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / total : 0;
+  const dist = [5, 4, 3, 2, 1].map(n => ({ n, count: reviews.filter(r => Number(r.rating) === n).length }));
+
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Değerlendirmeler (${reviews.length})</h1>
-    <div style="display:flex; flex-direction:column; gap:12px;">
-      ${reviews.map(r => `
-        <div class="card" style="padding:18px;">
-          <div style="display:flex; justify-content:space-between;">
-            <strong>${r.reviewer}</strong>
-            <span style="color:#ff9500;">★ ${r.rating}/5</span>
-          </div>
-          <p style="margin-top:6px; font-size:13.5px;">${r.comment || 'Yorum yok.'}</p>
-          ${r.reply ? `<p style="margin-top:8px; font-size:12.5px; color:var(--primary);"><strong>Cevabınız:</strong> ${r.reply}</p>` : ''}
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">İlişkiler</div>
+        <h1>Değerlendirmeler</h1>
+        <p class="page-sub">Müşteri puanları randevu sayfasından gerçek olarak toplanır.</p>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Tüm yorumlar</div><div class="panel-sub">${total} değerlendirme</div></div>
         </div>
-      `).join('')}
+        <div class="panel-body">
+          ${total === 0 ? '<div class="empty-state"><div class="empty-icon">' + svgIcon('star', 19) + '</div><strong>Henüz değerlendirme yok</strong>Randevu sayfanızdan gelen yorumlar burada listelenir.</div>' : `
+            <div class="stack-sm">
+              ${reviews.map(r => `
+                <article class="review-card">
+                  <div class="review-head">
+                    <div class="review-who">
+                      <span class="cell-avatar">${initials(r.reviewer)}</span>
+                      <div>
+                        <div class="cell-strong" style="font-size:12.5px;">${r.reviewer}</div>
+                        <div class="review-stars">${'★'.repeat(Number(r.rating) || 0)}<span class="faint">${'★'.repeat(5 - (Number(r.rating) || 0))}</span></div>
+                      </div>
+                    </div>
+                    <span class="faint" style="font-size:10px;">${r.created_at ? formatDate(r.created_at, false) : ''}</span>
+                  </div>
+                  <p class="review-comment">${r.comment || 'Yorum yazılmadı.'}</p>
+                  ${r.reply ? `<div class="review-reply"><strong>İşletme yanıtı:</strong> ${r.reply}</div>` : `
+                    <form class="review-reply-form" data-id="${r.id}">
+                      <input type="text" placeholder="Bu yoruma yanıt yazın…" required maxlength="400">
+                      <button type="submit" class="btn btn-secondary btn-sm">Yanıtla</button>
+                    </form>
+                  `}
+                </article>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-head"><div class="panel-title">Puan dağılımı</div></div>
+        <div class="panel-body">
+          <div class="rating-summary" style="grid-template-columns:1fr;">
+            <div style="text-align:center;">
+              <div class="rating-score">${avg ? avg.toFixed(1) : '—'}</div>
+              <div class="rating-stars" style="justify-content:center;">${'★'.repeat(Math.round(avg))}<span class="faint">${'★'.repeat(5 - Math.round(avg))}</span></div>
+              <div class="rating-count">${total} değerlendirme</div>
+            </div>
+            <div class="rating-bars">
+              ${dist.map(d => `
+                <div class="rating-bar-row">
+                  <span>${d.n} ${svgIcon('star', 9)}</span>
+                  <div class="rating-track"><div class="rating-fill" style="width:${total ? Math.round(d.count / total * 100) : 0}%"></div></div>
+                  <span style="width:14px; text-align:right;">${d.count}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
   `;
+
+  box.querySelectorAll('.review-reply-form').forEach(form => {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const input = form.querySelector('input');
+      const btn = form.querySelector('button');
+      btn.disabled = true;
+      try {
+        await api('/rest/v1/rpc/reply_to_review', {
+          method: 'POST',
+          body: JSON.stringify({ review_id: form.getAttribute('data-id'), reply_text: input.value.trim() })
+        });
+        toast('Yanıtınız kaydedildi.', 'success');
+        await renderBusinessReviews(box, org);
+      } catch (err) {
+        toast(err.message, 'error');
+        btn.disabled = false;
+      }
+    };
+  });
 }
 
 async function renderBusinessPerformance(box, org) {
   const appts = await api(`/rest/v1/appointments?organization_id=eq.${org.id}`);
   const total = appts.length;
   const comp = appts.filter(a => ['Tamamlandı', 'Geldi'].includes(a.status)).length;
+  const cancelled = appts.filter(a => a.status === 'İptal').length;
+  const noShow = appts.filter(a => a.status === 'Gelmedi').length;
+  const pct = n => total ? Math.round(n / total * 100) : 0;
+
+  const now = new Date();
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('tr-TR', { month: 'short' }), count: 0 });
+  }
+  appts.forEach(a => {
+    const bucket = months.find(m => a.starts_at.startsWith(m.key));
+    if (bucket) bucket.count++;
+  });
+  const maxCount = Math.max(1, ...months.map(m => m.count));
+
+  const serviceCounts = {};
+  appts.forEach(a => {
+    const key = a.service_name || 'Diğer';
+    serviceCounts[key] = (serviceCounts[key] || 0) + 1;
+  });
+  const topServices = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Performans Raporu</h1>
-    <div class="stats-grid">
-      <div class="stat-card"><strong>${total}</strong><span>Toplam Randevu</span></div>
-      <div class="stat-card"><strong style="color:var(--success);">${total ? Math.round(comp/total*100) : 0}%</strong><span>Tamamlanma Oranı</span></div>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Analitik</div>
+        <h1>Performans</h1>
+        <p class="page-sub">Kayıtlı randevulardan hesaplanır; tahmini değer içermez.</p>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Toplam randevu</span><span class="kpi-icon">${svgIcon('calendar', 14)}</span></div>
+        <div class="kpi-value">${total}</div><div class="kpi-hint">tüm kayıtlar</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Tamamlanma</span><span class="kpi-icon">${svgIcon('check', 14)}</span></div>
+        <div class="kpi-value">${pct(comp)}%</div><div class="kpi-hint">${comp} randevu</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">İptal</span><span class="kpi-icon warn">${svgIcon('close', 14)}</span></div>
+        <div class="kpi-value">${pct(cancelled)}%</div><div class="kpi-hint">${cancelled} randevu</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Gelmeme</span><span class="kpi-icon danger">${svgIcon('user', 14)}</span></div>
+        <div class="kpi-value">${pct(noShow)}%</div><div class="kpi-hint">${noShow} randevu</div>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Son 6 ay</div><div class="panel-sub">Aylık randevu hacmi</div></div>
+        </div>
+        <div class="panel-body">
+          <div class="bar-chart">
+            ${months.map(m => `
+              <div class="bar-col" title="${m.count} randevu">
+                <span class="bar-value">${m.count}</span>
+                <div class="bar" style="height:${Math.max(4, Math.round(m.count / maxCount * 100))}%"></div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="bar-labels">${months.map(m => `<div>${m.label}</div>`).join('')}</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-head"><div class="panel-title">En çok tercih edilen hizmetler</div></div>
+        <div class="panel-body">
+          ${topServices.length === 0 ? '<div class="empty-state" style="padding:18px;">Veri yok.</div>' : `
+            <div class="list-stack">
+              ${topServices.map(([name, count]) => `
+                <div class="list-row">
+                  <div class="row-title">${name}</div>
+                  <span class="license-pill">${count}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </aside>
     </div>
   `;
 }
 
 async function renderBusinessNotifications(box, org) {
   const logs = await api(`/rest/v1/whatsapp_logs?organization_id=eq.${org.id}`);
+
+  let wa = { status: 'unknown', configured: false, message: 'Sağlayıcı durumu okunamadı.' };
+  try {
+    const res = await fetch('/api/whatsapp/status');
+    if (res.ok) wa = await res.json();
+  } catch (e) {}
+
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Bildirim Kuyruğu</h1>
-    <div class="card">
-      <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">Kuyruktaki WhatsApp hatırlatmaları:</p>
-      ${logs.map(l => `<p style="font-size:13px; padding:6px 0; border-bottom:1px solid var(--border-subtle);">${l.recipient_name} - ${l.message_type} (${l.status})</p>`).join('')}
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">İletişim</div>
+        <h1>Bildirimler</h1>
+        <p class="page-sub">Randevu hatırlatmaları kuyruğa alınır; sağlayıcı bağlıysa gönderilir.</p>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">WhatsApp kuyruğu</div><div class="panel-sub">${logs.length} kayıt</div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Alıcı</th><th>Mesaj</th><th>Durum</th></tr></thead>
+            <tbody>
+              ${logs.length === 0 ? '<tr><td colspan="3"><div class="empty-state">Kuyruk boş. Randevular oluştukça hatırlatmalar burada görünür.</div></td></tr>' : logs.map(l => `
+                <tr>
+                  <td class="cell-strong">${l.recipient_name || '—'}</td>
+                  <td>${l.message_type || 'Hatırlatma'}</td>
+                  <td><span class="status-badge ${l.status === 'sent' ? 'st-onaylandi' : 'st-bekliyor'}">${l.status === 'sent' ? 'Gönderildi' : 'Kuyrukta'}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-head"><div class="panel-title">Sağlayıcı durumu</div></div>
+        <div class="panel-body">
+          <div class="wa-status">
+            <span class="wa-dot ${wa.configured ? 'on' : 'off'}"></span>
+            <div>
+              <strong style="display:block; color:var(--text-main); font-size:12px; margin-bottom:2px;">${wa.configured ? 'Hatırlatmalar etkin' : 'Yönetici kurulumu bekleniyor'}</strong>
+              ${wa.configured ? 'WhatsApp hatırlatmaları yönetici tarafından yönetiliyor.' : 'WhatsApp servisi henüz etkinleştirilmedi; hatırlatmalar kuyrukta güvenle bekler.'}
+            </div>
+          </div>
+          <p class="faint" style="font-size:10.5px; margin-top:10px; line-height:1.55;">Bağlantı bilgileri ve gönderim ayarları yalnızca platform yöneticisi tarafından yönetilir. İşletme panelinden değiştirilemez.</p>
+        </div>
+      </aside>
     </div>
   `;
 }
 
-async function renderBusinessLicense(box, org) {
+async function renderBusinessSupport(box, org) {
+  let tickets = [];
+  let loadError = '';
+  try {
+    tickets = await api(`/rest/v1/support_tickets?organization_id=eq.${org.id}&order=created_at.desc`);
+  } catch (e) {
+    loadError = 'Destek merkezi henüz hazır değil. Lütfen yönetici ile iletişime geçin.';
+  }
+
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Lisans ve Paket</h1>
-    <div class="card" style="max-width:480px;">
-      <p>Mevcut Paket: <strong>${org.plan}</strong></p>
-      <form id="form-act-key" style="margin-top:16px;">
-        <label for="act-key">Lisans Anahtarı</label>
-        <input type="text" id="act-key" required placeholder="SP-XX-XXXX-YYYY">
-        <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px;">Etkinleştir</button>
-      </form>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">İşletme desteği</div>
+        <h1>Destek masası</h1>
+        <p class="page-sub">Kurulum, WhatsApp veya günlük kullanımda takıldığınız yerde bize yazın. Talepler doğrudan yönetici ekibine düşer.</p>
+      </div>
+    </div>
+
+    <div class="support-layout">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Yeni destek talebi</div><div class="panel-sub">Genellikle aynı gün yanıtlanır</div></div></div>
+        <div class="panel-body">
+          <form id="form-support-ticket">
+            <div class="form-group">
+              <label for="ticket-subject">Konu</label>
+              <input type="text" id="ticket-subject" maxlength="160" required placeholder="Örn: WhatsApp hatırlatmaları çalışmıyor">
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="ticket-category">Kategori</label>
+                <select id="ticket-category">
+                  ${Object.entries(SUPPORT_CATEGORY).map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ticket-priority">Öncelik</label>
+                <select id="ticket-priority">
+                  ${Object.entries(SUPPORT_PRIORITY).map(([value, label]) => `<option value="${value}" ${value === 'normal' ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ticket-message">Talebiniz</label>
+              <textarea id="ticket-message" rows="6" maxlength="4000" required placeholder="Ne oldu, ne zaman başladı ve ne yapmaya çalışıyordunuz?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">${svgIcon('message', 14)} Talebi gönder</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Taleplerim</div><div class="panel-sub">${tickets.length} kayıt</div></div></div>
+        <div class="panel-body">
+          ${loadError ? `<div class="empty-state"><strong>Destek merkezi hazır değil</strong>${escapeHtml(loadError)}</div>` : ''}
+          ${!loadError && tickets.length === 0 ? '<div class="empty-state"><div class="empty-icon">' + svgIcon('lifeBuoy', 20) + '</div><strong>Henüz destek talebiniz yok</strong>İlk talebinizi soldaki formdan oluşturabilirsiniz.</div>' : ''}
+          <div class="ticket-list">
+            ${tickets.map(t => `
+              <article class="ticket-card">
+                <div class="ticket-head">
+                  <div style="min-width:0;">
+                    <div class="ticket-subject">${escapeHtml(t.subject)}</div>
+                    <div class="ticket-meta">${escapeHtml(SUPPORT_CATEGORY[t.category] || t.category)} · ${formatDate(t.created_at)}</div>
+                  </div>
+                  <span class="ticket-badge ${(SUPPORT_STATUS[t.status] || SUPPORT_STATUS.open).cls}">${(SUPPORT_STATUS[t.status] || SUPPORT_STATUS.open).label}</span>
+                </div>
+                <p class="ticket-message">${escapeHtml(t.message)}</p>
+                ${t.admin_reply ? `<div class="ticket-reply"><strong>Yönetici yanıtı</strong><p>${escapeHtml(t.admin_reply)}</p></div>` : '<div class="ticket-waiting">Yönetici yanıtı bekleniyor</div>'}
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+
+  const form = box.querySelector('#form-support-ticket');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const subject = box.querySelector('#ticket-subject').value.trim();
+    const message = box.querySelector('#ticket-message').value.trim();
+    const category = box.querySelector('#ticket-category').value;
+    const priority = box.querySelector('#ticket-priority').value;
+    if (subject.length < 3 || message.length < 5) return toast('Konu ve mesaj alanlarını doldurun.', 'error');
+    try {
+      await api('/rest/v1/support_tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          organization_id: org.id,
+          subject,
+          message,
+          category,
+          priority,
+          created_by: state.user?.email || org.email || ''
+        })
+      });
+      toast('Destek talebiniz yönetici ekibine iletildi.', 'success');
+      await renderBusinessSupport(box, org);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+}
+
+async function renderBusinessLicense(box, org) {
+  const planName = { trial: 'Deneme', basic: 'Temel', premium: 'Gelişmiş' }[org.plan] || org.plan;
+  const remaining = org.trial_expires_at
+    ? Math.max(0, Math.ceil((new Date(org.trial_expires_at).getTime() - Date.now()) / 86400000))
+    : null;
+
+  box.innerHTML = `
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Hesap</div>
+        <h1>Lisans & paket</h1>
+        <p class="page-sub">Paketinizi yükseltmek için yöneticiden aldığınız anahtarı girin.</p>
+      </div>
+    </div>
+
+    <div class="license-grid">
+      <div class="plan-hero">
+        <div class="plan-label">Mevcut paket</div>
+        <h2>${planName}</h2>
+        <p>${org.plan === 'trial' ? 'Deneme süreci' : (org.plan === 'premium' ? 'Gelişmiş özellikler' : 'Süresiz temel paket')}</p>
+        ${org.plan === 'trial' ? `
+          <div class="plan-count"><strong>${remaining ?? 0}</strong><span>gün kaldı</span></div>
+          <p>Bitiş: ${org.trial_expires_at ? formatDate(org.trial_expires_at, false) : '—'}</p>
+        ` : `<div class="plan-count"><strong>∞</strong><span>süresiz</span></div>`}
+        <ul class="plan-features">
+          <li>${svgIcon('check', 13)} Randevu takvimi ve müşteri kayıtları</li>
+          <li>${svgIcon('check', 13)} Çevrimiçi randevu sayfası ve QR kod</li>
+          <li>${svgIcon('check', 13)} WhatsApp hatırlatma kuyruğu</li>
+        </ul>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Lisans anahtarı etkinleştir</div><div class="panel-sub">Anahtar tek işletmeye bağlanır</div></div>
+        </div>
+        <div class="panel-body">
+          <form id="form-act-key">
+            <div class="form-group">
+              <label for="act-key">Lisans anahtarı</label>
+              <input type="text" id="act-key" class="key-input" required placeholder="SP-XX-XXXX-YYYY" autocomplete="off">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">${svgIcon('key', 13)} Etkinleştir</button>
+          </form>
+          <p class="faint" style="font-size:10.5px; margin-top:10px; line-height:1.55;">Anahtar daha önce başka bir işletmede kullanıldıysa etkinleştirme reddedilir.</p>
+        </div>
+      </section>
     </div>
   `;
   box.querySelector('#form-act-key').onsubmit = async (e) => {
@@ -1776,59 +2444,110 @@ async function renderBusinessLicense(box, org) {
 async function renderManagerPortal(container) {
   container.innerHTML = '';
 
-  const [metrics, keys, notifs] = await Promise.all([
+  const [metrics, keys, notifs, supportTickets] = await Promise.all([
     api('/rest/v1/rpc/manager_business_metrics', { method: 'POST', body: '{}' }),
     api('/rest/v1/rpc/manager_keys', { method: 'POST', body: '{}' }),
-    api('/rest/v1/rpc/manager_notifications', { method: 'POST', body: '{}' })
+    api('/rest/v1/rpc/manager_notifications', { method: 'POST', body: '{}' }),
+    api('/rest/v1/rpc/manager_support_tickets', { method: 'POST', body: '{}' }).catch(() => [])
   ]);
 
   const unreadCount = notifs.filter(n => !n.is_read).length;
+  const openSupportCount = supportTickets.filter(t => ['open', 'in_progress'].includes(t.status)).length;
+  const activeCount = metrics.filter(m => m.license_status === 'active').length;
+  const trialCount = metrics.filter(m => m.plan === 'trial').length;
+  const totalAppts = metrics.reduce((sum, m) => sum + Number(m.total || 0), 0);
+  const totalCustomers = metrics.reduce((sum, m) => sum + Number(m.customer_count || 0), 0);
 
   const layout = document.createElement('div');
   layout.className = 'portal-layout';
 
   layout.innerHTML = `
     <aside class="sidebar">
-      <div class="sidebar-org">
-        <h2>Yönetim Merkezi</h2>
-        <span class="license-pill premium">Sistem Yöneticisi</span>
+      <div class="sidebar-org admin-org">
+        <div class="sidebar-org-avatar"><img src="${logoSrc('admin')}" alt=""></div>
+        <div class="sidebar-org-inner" style="flex-direction:column; align-items:flex-start; gap:1px;">
+          <span class="org-label">Platform</span>
+          <h2>Yönetim Merkezi</h2>
+        </div>
       </div>
 
-      <nav class="sidebar-nav">
-        <button type="button" class="nav-item ${state.managerTab === 'notifications' ? 'active' : ''}" data-tab="notifications">
-          ${svgIcon('bell')} Canlı Bildirimler ${unreadCount > 0 ? `<span class="badge">${unreadCount}</span>` : ''}
-        </button>
-        <button type="button" class="nav-item ${state.managerTab === 'businesses' ? 'active' : ''}" data-tab="businesses">
-          ${svgIcon('building')} İşletmeler (${metrics.length})
-        </button>
-        <button type="button" class="nav-item ${state.managerTab === 'licenses' ? 'active' : ''}" data-tab="licenses">
-          ${svgIcon('key')} Lisans Anahtarları
-        </button>
-        <button type="button" class="nav-item ${state.managerTab === 'reports' ? 'active' : ''}" data-tab="reports">
-          ${svgIcon('chart')} Toplu Raporlar
-        </button>
-        <button type="button" class="nav-item ${state.managerTab === 'proposal' ? 'active' : ''}" data-tab="proposal">
-          ${svgIcon('mail')} Teklif E-postası
-        </button>
-        <button type="button" class="nav-item ${state.managerTab === 'settings' ? 'active' : ''}" data-tab="settings">
-          ${svgIcon('sliders')} Fiyat & WhatsApp
-        </button>
-      </nav>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Platform</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item ${state.managerTab === 'notifications' ? 'active' : ''}" data-tab="notifications">
+            ${svgIcon('bell')} Canlı akış ${unreadCount > 0 ? `<span class="badge">${unreadCount}</span>` : ''}
+          </button>
+          <button type="button" class="nav-item ${state.managerTab === 'businesses' ? 'active' : ''}" data-tab="businesses">
+            ${svgIcon('building')} İşletmeler
+          </button>
+          <button type="button" class="nav-item ${state.managerTab === 'licenses' ? 'active' : ''}" data-tab="licenses">
+            ${svgIcon('key')} Lisanslar
+          </button>
+          <button type="button" class="nav-item ${state.managerTab === 'support' ? 'active' : ''}" data-tab="support">
+            ${svgIcon('lifeBuoy')} Destek masası ${openSupportCount > 0 ? `<span class="badge">${openSupportCount}</span>` : ''}
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Ticari</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item ${state.managerTab === 'reports' ? 'active' : ''}" data-tab="reports">
+            ${svgIcon('chart')} Raporlar
+          </button>
+          <button type="button" class="nav-item ${state.managerTab === 'proposal' ? 'active' : ''}" data-tab="proposal">
+            ${svgIcon('mail')} Teklif taslağı
+          </button>
+          <button type="button" class="nav-item ${state.managerTab === 'settings' ? 'active' : ''}" data-tab="settings">
+            ${svgIcon('sliders')} Fiyat & WhatsApp
+          </button>
+        </nav>
+      </div>
     </aside>
 
-    <section class="portal-main" id="manager-main-content">
-      <div style="padding: 40px; text-align: center; color: var(--text-muted);">Yükleniyor…</div>
+    <section class="portal-main">
+      <div class="kpi-grid" style="margin-bottom:16px;">
+        <div class="kpi">
+          <div class="kpi-top"><span class="kpi-label">İşletme</span><span class="kpi-icon">${svgIcon('building', 14)}</span></div>
+          <div class="kpi-value">${metrics.length}</div><div class="kpi-hint">${activeCount} aktif lisans</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span class="kpi-label">Denemede</span><span class="kpi-icon gold">${svgIcon('clock', 14)}</span></div>
+          <div class="kpi-value">${trialCount}</div><div class="kpi-hint">işletme</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span class="kpi-label">Randevu</span><span class="kpi-icon">${svgIcon('calendar', 14)}</span></div>
+          <div class="kpi-value">${totalAppts}</div><div class="kpi-hint">platform geneli</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span class="kpi-label">Müşteri</span><span class="kpi-icon">${svgIcon('users', 14)}</span></div>
+          <div class="kpi-value">${totalCustomers}</div><div class="kpi-hint">kayıtlı kişi</div>
+        </div>
+      </div>
+
+      <div id="manager-content">
+        <div style="padding: 40px; text-align: center; color: var(--text-muted);">Yükleniyor…</div>
+      </div>
     </section>
   `;
 
   container.appendChild(layout);
-  const mainBox = layout.querySelector('#manager-main-content');
+  const mainBox = layout.querySelector('#manager-content');
 
-  async function loadManagerTab(tabKey) {
+  async function loadManagerTab(tabKey, businessId = null) {
     state.managerTab = tabKey;
+    if (businessId) state.managerBusinessId = businessId;
     layout.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
+      const target = tabKey === 'businessDetail' ? 'businesses' : tabKey;
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === target);
     });
+    const mainSection = layout.querySelector('.portal-main');
+    const kpiGrid = mainSection.querySelector(':scope > .kpi-grid') || mainBox.querySelector('.kpi-grid');
+    if (kpiGrid && kpiGrid.parentElement !== mainSection) {
+      mainSection.insertBefore(kpiGrid, mainBox);
+    }
+    const hideKpi = ['businessDetail', 'support', 'settings'].includes(tabKey);
+    if (kpiGrid) kpiGrid.style.display = hideKpi ? 'none' : '';
     mainBox.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text-muted);">Yükleniyor…</div>';
 
     if (tabKey === 'notifications') {
@@ -1836,7 +2555,12 @@ async function renderManagerPortal(container) {
       renderManagerLiveNotifications(mainBox, freshNotifs, layout);
     } else if (tabKey === 'businesses') {
       const freshMetrics = await api('/rest/v1/rpc/manager_business_metrics', { method: 'POST', body: '{}' });
-      renderManagerBusinesses(mainBox, freshMetrics);
+      renderManagerBusinesses(mainBox, freshMetrics, (id) => loadManagerTab('businessDetail', id));
+    } else if (tabKey === 'businessDetail') {
+      await renderManagerBusinessDetail(mainBox, state.managerBusinessId, {
+        onBack: () => loadManagerTab('businesses'),
+        onSupport: () => loadManagerTab('support')
+      });
     } else if (tabKey === 'licenses') {
       const freshKeys = await api('/rest/v1/rpc/manager_keys', { method: 'POST', body: '{}' });
       renderManagerLicenses(mainBox, freshKeys);
@@ -1846,9 +2570,14 @@ async function renderManagerPortal(container) {
     } else if (tabKey === 'proposal') {
       const freshMetrics = await api('/rest/v1/rpc/manager_business_metrics', { method: 'POST', body: '{}' });
       renderManagerProposal(mainBox, freshMetrics);
+    } else if (tabKey === 'support') {
+      await renderManagerSupport(mainBox);
     } else if (tabKey === 'settings') {
       await renderManagerSettings(mainBox);
     }
+
+    const pageHead = mainBox.querySelector('.page-head');
+    if (pageHead && kpiGrid) pageHead.after(kpiGrid);
   }
 
   layout.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
@@ -1864,32 +2593,33 @@ async function renderManagerPortal(container) {
 // 5.1 CANLI YÖNETİCİ BİLDİRİMLERİ (YENİ ÖZELLİK)
 function renderManagerLiveNotifications(box, notifs, layout = null) {
   box.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+    <div class="page-head">
       <div>
-        <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800;">Canlı Bildirimler & Hareketler</h1>
-        <p style="color:var(--text-muted); font-size:14px;">İşletme kayıtları, giriş hareketleri ve randevu akışları:</p>
+        <div class="page-kicker">Canlı akış</div>
+        <h1>Hareketler</h1>
+        <p class="page-sub">İşletme kayıtları, oturum açmalar ve randevu hareketleri.</p>
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-mark-all-read">${svgIcon('check', 14)} Tümünü Okundu İşaretle</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-mark-all-read">${svgIcon('check', 13)} Tümünü okundu işaretle</button>
     </div>
 
     <div class="notif-feed-container">
-      ${notifs.length === 0 ? '<div class="card" style="text-align:center; padding:40px; color:var(--text-faint);">Henüz bildirim kaydı yok.</div>' : ''}
+      ${notifs.length === 0 ? '<div class="panel"><div class="empty-state">Henüz hareket kaydı yok.</div></div>' : ''}
       ${notifs.map(n => {
         let iconClass = 'notif-icon-signup';
-        let iconSvg = svgIcon('plus', 16);
-        if (n.type === 'login') { iconClass = 'notif-icon-login'; iconSvg = svgIcon('user', 16); }
-        if (n.type === 'booking') { iconClass = 'notif-icon-booking'; iconSvg = svgIcon('calendar', 16); }
-        if (n.type === 'review') { iconClass = 'notif-icon-review'; iconSvg = svgIcon('star', 16); }
+        let iconSvg = svgIcon('plus', 15);
+        if (n.type === 'login') { iconClass = 'notif-icon-login'; iconSvg = svgIcon('user', 15); }
+        if (n.type === 'booking') { iconClass = 'notif-icon-booking'; iconSvg = svgIcon('calendar', 15); }
+        if (n.type === 'review') { iconClass = 'notif-icon-review'; iconSvg = svgIcon('star', 15); }
 
         return `
           <div class="notif-item ${!n.is_read ? 'unread' : ''}">
             <div class="notif-icon-box ${iconClass}">${iconSvg}</div>
-            <div style="flex:1;">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong style="font-size:15px;">${n.title}</strong>
-                <span style="font-size:11.5px; color:var(--text-faint);">${formatDate(n.created_at)}</span>
+            <div style="flex:1; min-width:0;">
+              <div class="row-between">
+                <span class="notif-title">${n.title}</span>
+                <span class="notif-time">${formatDate(n.created_at)}</span>
               </div>
-              <p style="font-size:13.5px; color:var(--text-main); margin-top:4px;">${n.message}</p>
+              <p class="notif-text">${n.message}</p>
             </div>
           </div>
         `;
@@ -1908,69 +2638,121 @@ function renderManagerLiveNotifications(box, notifs, layout = null) {
   };
 }
 
-function renderManagerBusinesses(box, metrics) {
+function renderManagerBusinesses(box, metrics, onManage = null) {
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Kayıtlı İşletmeler</h1>
-    <div class="card">
-      <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
-        <thead>
-          <tr style="border-bottom:2px solid var(--border-subtle); color:var(--text-muted);">
-            <th style="padding:10px;">İşletme</th>
-            <th style="padding:10px;">Kategori</th>
-            <th style="padding:10px;">Paket</th>
-            <th style="padding:10px;">Toplam Randevu</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${metrics.map(m => `
-            <tr style="border-bottom:1px solid var(--border-subtle);">
-              <td style="padding:10px; font-weight:700;">${m.business_name}</td>
-              <td style="padding:10px;">${m.category || 'Güzellik'}</td>
-              <td style="padding:10px;"><span class="license-pill ${m.plan}">${m.plan}</span></td>
-              <td style="padding:10px;">${m.total}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Platform</div>
+        <h1>İşletmeler</h1>
+        <p class="page-sub">${metrics.length} kayıtlı işletme · paket ve kullanım özeti.</p>
+      </div>
+      <div class="page-actions">
+        <div style="display:flex; align-items:center; gap:6px; background:var(--bg-surface); border:1px solid var(--border-medium); border-radius:var(--radius-full); padding:4px 10px;">
+          ${svgIcon('search', 14)}
+          <input type="search" id="biz-search" placeholder="İşletme ara" style="border:none; box-shadow:none; min-height:26px; padding:2px; width:190px; font-size:12px; background:transparent;">
+        </div>
+      </div>
     </div>
+
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>İşletme</th>
+              <th>Kategori</th>
+              <th>Paket</th>
+              <th>Randevu</th>
+              <th>Müşteri</th>
+              <th>Puan</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="biz-body">
+            ${metrics.length === 0 ? '<tr><td colspan="7"><div class="empty-state">Henüz işletme kaydı yok.</div></td></tr>' : metrics.map(m => `
+              <tr data-search="${(m.business_name + ' ' + (m.owner_email || '')).toLocaleLowerCase('tr-TR')}">
+                <td>
+                  <div class="cell-person">
+                    <span class="cell-avatar">${initials(m.business_name)}</span>
+                    <span><span class="cell-strong">${m.business_name}</span><small>${m.owner_email || '—'}</small></span>
+                  </div>
+                </td>
+                <td>${m.category || '—'}</td>
+                <td><span class="license-pill ${m.plan}">${m.plan === 'trial' ? 'Deneme' : (m.plan === 'premium' ? 'Gelişmiş' : 'Temel')}</span></td>
+                <td class="cell-num">${m.total}</td>
+                <td class="cell-num">${m.customer_count}</td>
+                <td>${m.avg_rating ? `<span style="color:var(--gold); font-weight:700;">★ ${m.avg_rating}</span> <span class="faint">(${m.review_count})</span>` : '<span class="faint">—</span>'}</td>
+                <td style="text-align:right;"><button type="button" class="btn btn-secondary btn-sm" data-manage="${m.business_id}">${svgIcon('settings', 12)} Yönet</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
   `;
+
+  box.querySelectorAll('[data-manage]').forEach(btn => {
+    btn.onclick = () => onManage?.(btn.getAttribute('data-manage'));
+  });
+
+  const search = box.querySelector('#biz-search');
+  if (search) {
+    search.oninput = () => {
+      const q = search.value.trim().toLocaleLowerCase('tr-TR');
+      box.querySelectorAll('#biz-body tr[data-search]').forEach(tr => {
+        tr.style.display = tr.getAttribute('data-search').includes(q) ? '' : 'none';
+      });
+    };
+  }
 }
 
 function renderManagerLicenses(box, keys) {
+  const statusLabel = { unused: 'Kullanılmamış', active: 'Aktif', expired: 'Süresi dolmuş', cancelled: 'İptal' };
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Lisans Anahtarları</h1>
-    <div class="card">
-      <form id="form-gen-key" style="display:flex; gap:10px; margin-bottom:20px;">
-        <input type="text" id="gen-cust" placeholder="Firma Adı" required style="flex:1;">
-        <select id="gen-plan" style="width:160px;">
-          <option value="trial">15 Günlük Deneme</option>
-          <option value="basic">Temel Süresiz</option>
-          <option value="premium">Gelişmiş Süresiz</option>
-        </select>
-        <button type="submit" class="btn btn-primary btn-sm">Anahtar Üret</button>
-      </form>
-      <div id="gen-output" style="display:none; padding:12px; background:var(--primary-light); border-radius:10px; margin-bottom:16px;"></div>
-      <table style="width:100%; border-collapse:collapse; font-size:12.5px; text-align:left;">
-        <thead>
-          <tr style="border-bottom:2px solid var(--border-subtle); color:var(--text-muted);">
-            <th style="padding:8px;">Firma</th>
-            <th style="padding:8px;">Paket</th>
-            <th style="padding:8px;">Ön Ek</th>
-            <th style="padding:8px;">Durum</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${keys.map(k => `
-            <tr style="border-bottom:1px solid var(--border-subtle);">
-              <td style="padding:8px; font-weight:600;">${k.customer}</td>
-              <td style="padding:8px;"><span class="license-pill ${k.plan}">${k.plan}</span></td>
-              <td style="padding:8px; font-family:monospace;">${k.key_prefix}…</td>
-              <td style="padding:8px;">${k.status}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Platform</div>
+        <h1>Lisans anahtarları</h1>
+        <p class="page-sub">${keys.length} anahtar · üretim, durum ve müşteri takibi.</p>
+      </div>
     </div>
+
+    <section class="panel" style="margin-bottom:14px;">
+      <div class="panel-head">
+        <div><div class="panel-title">Yeni anahtar üret</div><div class="panel-sub">Anahtar yalnızca bir işletmeye bağlanabilir</div></div>
+      </div>
+      <div class="panel-body">
+        <form id="form-gen-key" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="gen-cust" placeholder="Firma adı" required style="flex:1; min-width:180px;">
+          <select id="gen-plan" style="width:180px;">
+            <option value="trial">15 günlük deneme</option>
+            <option value="basic">Temel · süresiz</option>
+            <option value="premium">Gelişmiş · süresiz</option>
+          </select>
+          <button type="submit" class="btn btn-primary">${svgIcon('key', 13)} Anahtar üret</button>
+        </form>
+        <div id="gen-output" class="generate-output"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Firma</th><th>Paket</th><th>Anahtar</th><th>Durum</th><th>Tarih</th></tr></thead>
+          <tbody>
+            ${keys.length === 0 ? '<tr><td colspan="5"><div class="empty-state">Henüz anahtar üretilmedi.</div></td></tr>' : keys.map(k => `
+              <tr>
+                <td class="cell-strong">${k.customer}</td>
+                <td><span class="license-pill ${k.plan}">${k.plan === 'trial' ? 'Deneme' : (k.plan === 'premium' ? 'Gelişmiş' : 'Temel')}</span></td>
+                <td class="mono" style="font-size:11.5px; color:var(--text-main);">${k.key_prefix}…</td>
+                <td><span class="license-pill ${k.status}">${statusLabel[k.status] || k.status}</span></td>
+                <td>${k.created_at ? formatDate(k.created_at, false) : '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
   `;
 
   box.querySelector('#form-gen-key').onsubmit = async (e) => {
@@ -1987,46 +2769,584 @@ function renderManagerLicenses(box, keys) {
 
 function renderManagerReports(box, metrics) {
   const total = metrics.reduce((acc, m) => acc + Number(m.total || 0), 0);
+  const completed = metrics.reduce((acc, m) => acc + Number(m.completed || 0), 0);
+  const cancelled = metrics.reduce((acc, m) => acc + Number(m.cancelled || 0), 0);
+  const pending = metrics.reduce((acc, m) => acc + Number(m.pending || 0), 0);
+  const pct = n => total ? Math.round(n / total * 100) : 0;
+  const top = metrics.slice().sort((a, b) => b.total - a.total);
+
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Toplu Raporlar</h1>
-    <div class="stats-grid">
-      <div class="stat-card"><strong>${total}</strong><span>Sistem Geneli Randevu</span></div>
-      <div class="stat-card"><strong>${metrics.length}</strong><span>Toplam İşletme</span></div>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Ticari</div>
+        <h1>Toplu raporlar</h1>
+        <p class="page-sub">Platform geneli gerçek randevu ve işletme verileri.</p>
+      </div>
     </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Randevu</span><span class="kpi-icon">${svgIcon('calendar', 14)}</span></div>
+        <div class="kpi-value">${total}</div><div class="kpi-hint">toplam</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Tamamlanan</span><span class="kpi-icon">${svgIcon('check', 14)}</span></div>
+        <div class="kpi-value">${pct(completed)}%</div><div class="kpi-hint">${completed} randevu</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">İptal</span><span class="kpi-icon warn">${svgIcon('close', 14)}</span></div>
+        <div class="kpi-value">${pct(cancelled)}%</div><div class="kpi-hint">${cancelled} randevu</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Onay bekleyen</span><span class="kpi-icon gold">${svgIcon('clock', 14)}</span></div>
+        <div class="kpi-value">${pending}</div><div class="kpi-hint">talep</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><div class="panel-title">İşletme bazında kullanım</div></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>İşletme</th><th>Paket</th><th>Toplam</th><th>Tamamlanan</th><th>İptal</th><th>Müşteri</th></tr></thead>
+          <tbody>
+            ${top.length === 0 ? '<tr><td colspan="6"><div class="empty-state">Veri yok.</div></td></tr>' : top.map(m => `
+              <tr>
+                <td class="cell-strong">${m.business_name}</td>
+                <td><span class="license-pill ${m.plan}">${m.plan === 'trial' ? 'Deneme' : (m.plan === 'premium' ? 'Gelişmiş' : 'Temel')}</span></td>
+                <td class="cell-num">${m.total}</td>
+                <td class="cell-num">${m.completed}</td>
+                <td class="cell-num">${m.cancelled}</td>
+                <td class="cell-num">${m.customer_count}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
   `;
 }
 
 function renderManagerProposal(box, metrics) {
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Teklif E-postası Taslağı</h1>
-    <div class="card">
-      <select id="sel-biz">
-        <option value="">İşletme Seçin</option>
-        ${metrics.map(m => `<option value="${m.business_id}">${m.business_name}</option>`).join('')}
-      </select>
-      <textarea id="prop-text" rows="8" style="margin-top:14px; display:none;"></textarea>
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Ticari</div>
+        <h1>Teklif taslağı</h1>
+        <p class="page-sub">İşletmenin gerçek randevu verisinden oluşturulan taslak; gönderim sizin onayınıza bağlı.</p>
+      </div>
     </div>
+
+    <section class="panel" style="max-width:720px;">
+      <div class="panel-body">
+        <div class="form-group">
+          <label for="sel-biz">İşletme</label>
+          <select id="sel-biz" class="proposal-select">
+            <option value="">İşletme seçin</option>
+            ${metrics.map(m => `<option value="${m.business_id}">${m.business_name}</option>`).join('')}
+          </select>
+        </div>
+        <div id="proposal-meta" class="subtle-box" style="display:none; margin-bottom:10px; font-size:11.5px; color:var(--text-muted);"></div>
+        <textarea id="prop-text" class="proposal-text" rows="10" style="display:none;"></textarea>
+        <div id="prop-actions" style="display:none; gap:8px; margin-top:10px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-proposal">${svgIcon('copy', 13)} Taslağı kopyala</button>
+        </div>
+      </div>
+    </section>
   `;
   const sel = box.querySelector('#sel-biz');
   const txt = box.querySelector('#prop-text');
+  const meta = box.querySelector('#proposal-meta');
+  const actions = box.querySelector('#prop-actions');
+
   sel.onchange = () => {
     const m = metrics.find(x => x.business_id === sel.value);
-    if (!m) { txt.style.display = 'none'; return; }
+    if (!m) {
+      txt.style.display = 'none';
+      meta.style.display = 'none';
+      actions.style.display = 'none';
+      return;
+    }
     txt.style.display = 'block';
-    txt.value = `Merhaba ${m.business_name} ekibi,\n\nSmart Planner sisteminizde ${m.total} randevu kaydı bulunmaktadır. Lisans paketinizi süresiz hale getirmek için görüşmek isteriz.\n\nİyi çalışmalar,\nSmart Planner Satış`;
+    meta.style.display = 'block';
+    actions.style.display = 'flex';
+    meta.innerHTML = `<strong style="color:var(--text-main);">${m.business_name}</strong> · ${m.total} randevu · ${m.customer_count} müşteri · paket: ${m.plan}`;
+    txt.value = `Merhaba ${m.business_name} ekibi,\n\nSmart Planner kullanımınızı inceledik: ${m.total} randevu, ${m.customer_count} kayıtlı müşteri ve ${m.review_count} değerlendirme bulunuyor.\n\nMevcut paketiniz: ${m.plan}. İşletmenizin ihtiyaç duyduğu gelişmiş raporlama ve öncelikli destek için paketinizi yükseltmeyi öneriyoruz.\n\nUygun olduğunuz bir saatte 10 dakikalık bir görüşme planlayabiliriz.\n\nİyi çalışmalar,\nSmart Planner`;
+  };
+
+  box.querySelector('#btn-copy-proposal').onclick = () => {
+    navigator.clipboard.writeText(txt.value)
+      .then(() => toast('Teklif taslağı kopyalandı.', 'success'))
+      .catch(() => toast('Kopyalanamadı.', 'error'));
   };
 }
 
-async function renderManagerSettings(box) {
-  const settings = await fetch('/api/admin/settings').then(r => r.json()).catch(() => ({ pricing: { basic: 7500, premium: 15000 } }));
+function renderManagerSupport(box) {
+  const load = async (statusFilter = 'all') => {
+    const tickets = await api('/rest/v1/rpc/manager_support_tickets', { method: 'POST', body: '{}' });
+    const counts = tickets.reduce((acc, t) => { acc[t.status] = (acc[t.status] || 0) + 1; return acc; }, {});
+    const visible = statusFilter === 'all' ? tickets : tickets.filter(t => t.status === statusFilter);
+    const openCount = (counts.open || 0) + (counts.in_progress || 0);
+    const supportNav = document.querySelector('.sidebar-nav [data-tab="support"]');
+    if (supportNav) {
+      let badge = supportNav.querySelector('.badge');
+      if (openCount > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'badge';
+          supportNav.appendChild(badge);
+        }
+        badge.textContent = String(openCount);
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
+    box.innerHTML = `
+      <div class="page-head">
+        <div>
+          <div class="page-kicker">İşletme ilişkileri</div>
+          <h1>Destek masası</h1>
+          <p class="page-sub">${tickets.length} talep · ${openCount} açık. İşletmelerin kurulum ve kullanım sorularını buradan yanıtlayın.</p>
+        </div>
+        <div class="page-actions">
+          <select id="support-filter" style="width:auto; min-width:150px;">
+            <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>Tüm talepler (${tickets.length})</option>
+            <option value="open" ${statusFilter === 'open' ? 'selected' : ''}>Açık (${counts.open || 0})</option>
+            <option value="in_progress" ${statusFilter === 'in_progress' ? 'selected' : ''}>İşlemde (${counts.in_progress || 0})</option>
+            <option value="resolved" ${statusFilter === 'resolved' ? 'selected' : ''}>Çözüldü (${counts.resolved || 0})</option>
+            <option value="closed" ${statusFilter === 'closed' ? 'selected' : ''}>Kapatıldı (${counts.closed || 0})</option>
+          </select>
+        </div>
+      </div>
+
+      ${visible.length === 0 ? `<section class="panel"><div class="empty-state"><div class="empty-icon">${svgIcon('lifeBuoy', 20)}</div><strong>Bu filtrede talep yok</strong>İşletmeler destek talebi oluşturduğunda burada görünür.</div></section>` : ''}
+
+      <div class="ticket-list">
+        ${visible.map(t => `
+          <article class="panel ticket-admin-card" data-ticket-status="${escapeHtml(t.status)}">
+            <div class="panel-head" style="align-items:flex-start;">
+              <div style="min-width:0;">
+                <div class="ticket-meta" style="margin-bottom:4px;">${escapeHtml(t.business_name || 'İşletme')} · ${escapeHtml(t.owner_email || '')}</div>
+                <div class="panel-title">${escapeHtml(t.subject)}</div>
+                <div class="ticket-meta">${escapeHtml(SUPPORT_CATEGORY[t.category] || t.category)} · ${formatDate(t.created_at)} · ${escapeHtml(SUPPORT_PRIORITY[t.priority] || t.priority)} öncelik</div>
+              </div>
+              <span class="ticket-badge ${(SUPPORT_STATUS[t.status] || SUPPORT_STATUS.open).cls}">${(SUPPORT_STATUS[t.status] || SUPPORT_STATUS.open).label}</span>
+            </div>
+            <div class="panel-body">
+              <p class="ticket-message" style="white-space:pre-wrap;">${escapeHtml(t.message)}</p>
+              ${t.admin_reply ? `<div class="ticket-reply"><strong>Son yanıt</strong><p style="white-space:pre-wrap;">${escapeHtml(t.admin_reply)}</p></div>` : ''}
+              <form data-ticket-form="${t.id}" class="ticket-reply-form" style="margin-top:14px;">
+                <textarea name="reply" rows="3" placeholder="Yanıtınızı yazın…">${escapeHtml(t.admin_reply || '')}</textarea>
+                <div class="ticket-reply-actions">
+                  <select name="status">
+                    ${Object.entries(SUPPORT_STATUS).map(([value, meta]) => `<option value="${value}" ${t.status === value ? 'selected' : ''}>${meta.label}</option>`).join('')}
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">${svgIcon('message', 13)} Yanıtla ve güncelle</button>
+                </div>
+              </form>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+
+    box.querySelector('#support-filter').onchange = (e) => load(e.target.value);
+    box.querySelectorAll('[data-ticket-form]').forEach(form => {
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const ticketId = form.getAttribute('data-ticket-form');
+        const reply = form.querySelector('[name="reply"]').value.trim();
+        const status = form.querySelector('[name="status"]').value;
+        try {
+          await api('/rest/v1/rpc/manager_reply_support', {
+            method: 'POST',
+            body: JSON.stringify({ p_ticket_id: ticketId, p_reply: reply, p_status: status })
+          });
+          toast('Destek talebi güncellendi.', 'success');
+          await load(statusFilter);
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      };
+    });
+  };
+
+  return load('all');
+}
+
+async function renderManagerBusinessDetail(box, businessId, ctx = {}) {
+  if (!businessId) {
+    box.innerHTML = `<div class="empty-state"><strong>İşletme seçilmedi</strong>İşletmeler listesine dönüp bir kayıt seçin.</div>`;
+    return;
+  }
+
+  let detail;
+  try {
+    detail = await api('/rest/v1/rpc/manager_business_detail', { method: 'POST', body: JSON.stringify({ p_org_id: businessId }) });
+  } catch (err) {
+    box.innerHTML = `<div class="page-head"><div><button type="button" class="btn btn-ghost btn-sm" id="biz-detail-back">${svgIcon('arrowLeft', 13)} İşletmeler</button><h1 style="margin-top:8px;">İşletme yüklenemedi</h1><p class="page-sub">${escapeHtml(err.message)}</p></div></div>`;
+    box.querySelector('#biz-detail-back').onclick = () => ctx.onBack?.();
+    return;
+  }
+
+  const o = detail.organization || {};
+  const stats = detail.stats || {};
+  const services = detail.services || [];
+  const hours = detail.hours || [];
+  const tickets = detail.tickets || [];
+  const openTickets = tickets.filter(t => ['open', 'in_progress'].includes(t.status));
+  const openHours = hours.filter(h => !h.is_closed).length;
+  const remaining = daysLeft(o.trial_expires_at);
+
+  const checklist = [
+    { label: 'Profil adı ve açıklaması', done: Boolean(o.name && o.description) },
+    { label: 'Telefon ve açık adres', done: Boolean(o.phone && o.address) },
+    { label: 'Logo ve kapak görseli', done: Boolean(o.logo_url && o.cover_url) },
+    { label: 'En az bir aktif hizmet', done: services.length > 0 },
+    { label: 'Haftalık çalışma saatleri', done: hours.length >= 7 && openHours > 0 },
+    { label: 'Aktif lisans', done: o.license_status === 'active' },
+    { label: 'Randevu sayfası hazır', done: Boolean(o.booking_link) },
+    { label: 'Hatırlatma tercihi açık', done: Boolean(o.auto_whatsapp_reminder) }
+  ];
+  const doneCount = checklist.filter(i => i.done).length;
+  const score = Math.round(doneCount / checklist.length * 100);
+
+  const insights = [];
+  if (score < 100) insights.push({ tone: 'warn', text: `Kurulumun %${score} tamamlandı. Eksik adımlar ilk randevuyu geciktirebilir.` });
+  if (stats.pending > 0) insights.push({ tone: 'warn', text: `${stats.pending} randevu onay bekliyor; işletme gecikirse müşteri kaybı riski var.` });
+  if (remaining !== null && remaining <= 3 && o.plan === 'trial') insights.push({ tone: 'danger', text: `Deneme süresi ${remaining} gün içinde bitiyor. Lisans görüşmesi için doğru zaman.` });
+  if (!stats.total) insights.push({ tone: 'info', text: 'Henüz randevu yok. Kurulumdan sonra işletmeye ilk randevu davetini hatırlatın.' });
+  if (services.length === 0) insights.push({ tone: 'danger', text: 'Hizmet tanımlı değil; randevu sayfası müşteriye boş görünür.' });
+  if (stats.unanswered_reviews > 0) insights.push({ tone: 'info', text: `${stats.unanswered_reviews} değerlendirme yanıtsız. Yanıtlamak vitrin güvenini artırır.` });
+  if (openTickets.length > 0) insights.push({ tone: 'warn', text: `${openTickets.length} açık destek talebi var; yanıt süresi müşteri memnuniyetini etkiler.` });
+  if (!insights.length) insights.push({ tone: 'success', text: 'İşletme sağlıklı görünüyor. Büyüme görüşmesi için uygun bir aday.' });
+
+  const statusOptions = ['active', 'expired', 'cancelled'];
+  const statusLabels = { active: 'Aktif', expired: 'Süresi doldu', cancelled: 'İptal' };
+  const planLabels = { trial: 'Deneme', basic: 'Temel', premium: 'Gelişmiş' };
+
   box.innerHTML = `
-    <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800; margin-bottom: 20px;">Fiyat & WhatsApp Ayarları</h1>
-    <div class="card" style="max-width:480px;">
-      <p>Temel Paket: ₺${settings.pricing?.basic || 7500}</p>
-      <p>Gelişmiş Paket: ₺${settings.pricing?.premium || 15000}</p>
-      <p style="margin-top:12px; color:var(--text-muted); font-size:13px;">WhatsApp Cloud API ortam değişkenleri üzerinden yönetilmektedir.</p>
+    <div class="page-head">
+      <div>
+        <button type="button" class="btn btn-ghost btn-sm" id="biz-detail-back" style="padding-left:0; margin-bottom:8px;">${svgIcon('arrowLeft', 13)} İşletmeler</button>
+        <div class="page-kicker">İşletme 360 · analiz ve kurulum</div>
+        <h1>${escapeHtml(o.name || 'İşletme')}</h1>
+        <p class="page-sub">${escapeHtml(o.category || 'Kategori yok')} · ${escapeHtml(o.owner_email || 'Sahip e-postası yok')} · ${escapeHtml(o.city || '')}${o.district ? ' / ' + escapeHtml(o.district) : ''}</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn btn-secondary btn-sm" href="/?r=${encodeURIComponent(o.booking_link || '')}" target="_blank" rel="noopener">${svgIcon('eye', 13)} Randevu sayfası</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-booking-link">${svgIcon('copy', 12)} Bağlantıyı kopyala</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-detail-support">${svgIcon('lifeBuoy', 13)} Destek masası</button>
+      </div>
+    </div>
+
+    <div class="biz-summary-strip">
+      <span class="license-pill ${o.plan || 'trial'}">${planLabels[o.plan] || o.plan || 'Paket yok'}</span>
+      <span class="license-pill ${o.license_status || 'expired'}">${statusLabels[o.license_status] || o.license_status}</span>
+      <span>${stats.total || 0} randevu</span>
+      <span>${stats.customers || 0} müşteri</span>
+      <span>${stats.upcoming || 0} yaklaşan</span>
+      <span>${stats.avg_rating ? '★ ' + stats.avg_rating : 'Puan yok'}</span>
+      ${remaining !== null ? `<span>Deneme: ${remaining} gün</span>` : ''}
+    </div>
+
+    <div class="biz-detail-grid">
+      <div class="stack-sm">
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title">İşletme profilini düzenle</div><div class="panel-sub">Değişiklikler işletmenin randevu sayfasına anında yansır</div></div></div>
+          <div class="panel-body">
+            <form id="form-manager-business">
+              <div class="form-grid-2">
+                <div class="form-group"><label for="mb-name">İşletme adı</label><input id="mb-name" value="${escapeHtml(o.name || '')}" required></div>
+                <div class="form-group"><label for="mb-category">Kategori</label><select id="mb-category">${['Güzellik & Saç Tasarım', 'Danışmanlık & Sağlık', 'Klinik & Estetik', 'Oto Servis & Bakım', 'Spor & Diyet', 'Diğer'].map(c => `<option ${o.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group"><label for="mb-phone">Telefon</label><input id="mb-phone" value="${escapeHtml(o.phone || '')}"></div>
+                <div class="form-group"><label for="mb-email">İletişim e-postası</label><input id="mb-email" type="email" value="${escapeHtml(o.email || '')}"></div>
+              </div>
+              <div class="form-group"><label for="mb-address">Açık adres</label><input id="mb-address" value="${escapeHtml(o.address || '')}"></div>
+              <div class="form-grid-2">
+                <div class="form-group"><label for="mb-city">Şehir</label><input id="mb-city" value="${escapeHtml(o.city || '')}"></div>
+                <div class="form-group"><label for="mb-district">İlçe</label><input id="mb-district" value="${escapeHtml(o.district || '')}"></div>
+              </div>
+              <div class="form-group"><label for="mb-description">Açıklama</label><textarea id="mb-description" rows="3">${escapeHtml(o.description || '')}</textarea></div>
+              <div class="form-grid-2">
+                <div class="form-group"><label for="mb-logo">Logo URL</label><input id="mb-logo" value="${escapeHtml(o.logo_url || '')}"></div>
+                <div class="form-group"><label for="mb-cover">Kapak URL</label><input id="mb-cover" value="${escapeHtml(o.cover_url || '')}"></div>
+              </div>
+              <div class="form-group"><label for="mb-features">Özellikler (virgülle ayırın)</label><input id="mb-features" value="${escapeHtml((o.features || []).join(', '))}"></div>
+              <div class="form-grid-3">
+                <div class="form-group"><label for="mb-plan">Paket</label><select id="mb-plan">${Object.entries(planLabels).map(([value, label]) => `<option value="${value}" ${o.plan === value ? 'selected' : ''}>${label}</option>`).join('')}</select></div>
+                <div class="form-group"><label for="mb-license-status">Lisans durumu</label><select id="mb-license-status">${statusOptions.map(value => `<option value="${value}" ${o.license_status === value ? 'selected' : ''}>${statusLabels[value]}</option>`).join('')}</select></div>
+                <div class="form-group"><label for="mb-trial">Deneme bitişi</label><input id="mb-trial" type="date" value="${o.trial_expires_at ? String(o.trial_expires_at).slice(0, 10) : ''}"></div>
+              </div>
+              <label class="check-row" style="margin-bottom:14px;"><input type="checkbox" id="mb-auto-reminder" ${o.auto_whatsapp_reminder ? 'checked' : ''}> WhatsApp hatırlatma tercihi açık</label>
+              <button type="submit" class="btn btn-primary">${svgIcon('check', 13)} Değişiklikleri kaydet</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title">Hizmetler</div><div class="panel-sub">${services.length} tanımlı hizmet</div></div></div>
+          <div class="panel-body">
+            <form id="form-manager-service" class="inline-form-3">
+              <input id="ms-name" required placeholder="Hizmet adı" maxlength="120">
+              <input id="ms-duration" type="number" min="5" max="480" value="30" required title="Dakika">
+              <input id="ms-price" type="number" min="0" step="0.01" value="0" required title="Fiyat (₺)">
+              <button type="submit" class="btn btn-secondary btn-sm">${svgIcon('plus', 13)} Ekle</button>
+            </form>
+            <div class="list-stack" style="margin-top:12px;">
+              ${services.length === 0 ? '<div class="empty-state" style="padding:18px;">Henüz hizmet yok. Kurulumu tamamlayın veya yukarıdan ekleyin.</div>' : services.map(s => `
+                <div class="list-row">
+                  <div><div class="row-title">${escapeHtml(s.name)}</div><div class="row-sub">${s.duration_minutes} dk · ₺${Number(s.price || 0).toLocaleString('tr-TR')}</div></div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-delete-service="${s.id}" title="Hizmeti sil">${svgIcon('close', 14)}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title">Destek talepleri</div><div class="panel-sub">${openTickets.length} açık · ${tickets.length} toplam</div></div><button type="button" class="btn btn-ghost btn-sm" id="btn-detail-support-2">Tümünü aç ${svgIcon('arrowRight', 13)}</button></div>
+          <div class="panel-body">
+            ${tickets.length === 0 ? '<div class="empty-state" style="padding:16px;">Bu işletmeden henüz destek talebi yok.</div>' : `<div class="ticket-list">${tickets.slice(0, 4).map(t => `<div class="list-row"><div><div class="row-title">${escapeHtml(t.subject)}</div><div class="row-sub">${formatDate(t.created_at)} · ${escapeHtml(SUPPORT_CATEGORY[t.category] || t.category)}</div></div><span class="ticket-badge ${(SUPPORT_STATUS[t.status] || SUPPORT_STATUS.open).cls}">${(SUPPORT_STATUS[t.status] || SUPPORT_STATUS.open).label}</span></div>`).join('')}</div>`}
+          </div>
+        </section>
+      </div>
+
+      <aside class="stack-sm">
+        <section class="panel setup-panel">
+          <div class="panel-body">
+            <div class="setup-score-row">
+              <div><div class="panel-title">Kurulum sağlığı</div><div class="panel-sub">${doneCount}/${checklist.length} adım tamam</div></div>
+              <strong class="setup-score">${score}%</strong>
+            </div>
+            <div class="score-track"><div class="score-fill" style="width:${score}%"></div></div>
+            <ul class="check-list">
+              ${checklist.map(item => `<li class="${item.done ? 'done' : ''}"><span class="check-mark">${item.done ? svgIcon('check', 11) : ''}</span>${item.label}</li>`).join('')}
+            </ul>
+            <button type="button" class="btn ${score === 100 ? 'btn-secondary' : 'btn-primary'} btn-block" id="btn-complete-setup" ${score === 100 ? 'disabled' : ''}>${score === 100 ? 'Kurulum tamam' : 'Eksikleri tek tıkla tamamla'}</button>
+            <p class="faint" style="font-size:10.5px; line-height:1.5; margin-top:8px;">Çalışma saatleri ve standart hizmet yoksa oluşturulur; mevcut ayarlar ve lisans durumu korunur.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title">Analiz ve öncelikler</div><div class="panel-sub">Gerçek kullanım verisinden</div></div></div>
+          <div class="panel-body">
+            <div class="insight-list">
+              ${insights.map(i => `<div class="insight-item tone-${i.tone}"><span class="insight-dot"></span><p>${escapeHtml(i.text)}</p></div>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div class="panel-title">Hesap özeti</div></div>
+          <div class="panel-body">
+            <div class="fact-list">
+              <div><span>Son hareket</span><strong>${stats.last_activity ? formatDate(stats.last_activity) : '—'}</strong></div>
+              <div><span>Tamamlanan</span><strong>${stats.completed || 0}</strong></div>
+              <div><span>İptal</span><strong>${stats.cancelled || 0}</strong></div>
+              <div><span>Onay bekleyen</span><strong>${stats.pending || 0}</strong></div>
+              <div><span>Değerlendirme</span><strong>${stats.reviews || 0}</strong></div>
+              <div><span>Yanıtsız yorum</span><strong>${stats.unanswered_reviews || 0}</strong></div>
+            </div>
+          </div>
+        </section>
+      </aside>
     </div>
   `;
+
+  const refresh = () => renderManagerBusinessDetail(box, businessId, ctx);
+  box.querySelector('#biz-detail-back').onclick = () => ctx.onBack?.();
+  box.querySelector('#btn-detail-support')?.addEventListener('click', () => ctx.onSupport?.());
+  box.querySelector('#btn-detail-support-2')?.addEventListener('click', () => ctx.onSupport?.());
+  box.querySelector('#btn-copy-booking-link').onclick = () => {
+    const url = `${location.origin}/?r=${encodeURIComponent(o.booking_link || '')}`;
+    navigator.clipboard.writeText(url).then(() => toast('Randevu bağlantısı kopyalandı.', 'success')).catch(() => toast('Kopyalanamadı.', 'error'));
+  };
+
+  box.querySelector('#form-manager-business').onsubmit = async (e) => {
+    e.preventDefault();
+    const trialDate = box.querySelector('#mb-trial').value;
+    const features = box.querySelector('#mb-features').value.split(',').map(f => f.trim()).filter(Boolean);
+    const patch = {
+      name: box.querySelector('#mb-name').value.trim(),
+      category: box.querySelector('#mb-category').value,
+      phone: box.querySelector('#mb-phone').value.trim(),
+      email: box.querySelector('#mb-email').value.trim(),
+      address: box.querySelector('#mb-address').value.trim(),
+      city: box.querySelector('#mb-city').value.trim(),
+      district: box.querySelector('#mb-district').value.trim(),
+      description: box.querySelector('#mb-description').value.trim(),
+      logo_url: box.querySelector('#mb-logo').value.trim(),
+      cover_url: box.querySelector('#mb-cover').value.trim(),
+      features,
+      plan: box.querySelector('#mb-plan').value,
+      license_status: box.querySelector('#mb-license-status').value,
+      trial_expires_at: trialDate ? `${trialDate}T12:00:00+03:00` : null,
+      auto_whatsapp_reminder: box.querySelector('#mb-auto-reminder').checked
+    };
+    if (!patch.name) return toast('İşletme adı zorunludur.', 'error');
+    try {
+      await api('/rest/v1/rpc/manager_update_business', { method: 'POST', body: JSON.stringify({ p_org_id: businessId, p_patch: patch }) });
+      toast('İşletme güncellendi.', 'success');
+      await refresh();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
+  box.querySelector('#btn-complete-setup').onclick = async () => {
+    try {
+      await api('/rest/v1/rpc/manager_complete_business_setup', { method: 'POST', body: JSON.stringify({ p_org_id: businessId }) });
+      toast('Eksik kurulum adımları tamamlandı.', 'success');
+      await refresh();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
+  box.querySelector('#form-manager-service').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = box.querySelector('#ms-name').value.trim();
+    const duration = Number(box.querySelector('#ms-duration').value);
+    const price = Number(box.querySelector('#ms-price').value);
+    try {
+      await api('/rest/v1/rpc/manager_add_service', {
+        method: 'POST',
+        body: JSON.stringify({ p_org_id: businessId, p_name: name, p_duration: duration, p_price: price })
+      });
+      toast('Hizmet eklendi.', 'success');
+      await refresh();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
+  box.querySelectorAll('[data-delete-service]').forEach(btn => {
+    btn.onclick = async () => {
+      if (!confirm('Bu hizmet silinsin mi?')) return;
+      try {
+        await api('/rest/v1/rpc/manager_delete_service', { method: 'POST', body: JSON.stringify({ p_service_id: btn.getAttribute('data-delete-service') }) });
+        toast('Hizmet silindi.', 'success');
+        await refresh();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    };
+  });
+}
+
+async function renderManagerSettings(box) {
+  let settings = {};
+  let wa = { configured: false, enabled: false, message: 'Sağlayıcı durumu okunamadı.' };
+  try { settings = await adminFetch('/api/admin/settings'); } catch (e) {}
+  try { wa = await adminFetch('/api/admin/whatsapp'); } catch (e) { wa.message = e.message; }
+
+  const pricing = settings.pricing || {};
+
+  box.innerHTML = `
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">Platform yönetimi</div>
+        <h1>Fiyat ve WhatsApp merkezi</h1>
+        <p class="page-sub">Paket fiyatları ve WhatsApp Cloud API bağlantısı. Bu ekran yalnızca sistem yöneticisine açıktır.</p>
+      </div>
+      <span class="license-pill active">${svgIcon('shield', 11)} Yöneticiye özel</span>
+    </div>
+
+    <div class="settings-grid">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Paket fiyatları</div><div class="panel-sub">₺ cinsinden yıllık liste fiyatı</div></div></div>
+        <div class="panel-body">
+          <form id="form-pricing">
+            <div class="form-group">
+              <label for="price-basic">Temel paket</label>
+              <div class="price-input-row"><span>₺</span><input type="number" id="price-basic" min="0" value="${pricing.basic ?? 7500}"></div>
+            </div>
+            <div class="form-group">
+              <label for="price-premium">Gelişmiş paket</label>
+              <div class="price-input-row"><span>₺</span><input type="number" id="price-premium" min="0" value="${pricing.premium ?? 15000}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">${svgIcon('check', 13)} Fiyatları kaydet</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">WhatsApp Cloud API</div><div class="panel-sub">Meta Business sağlayıcısı · yalnızca yönetici</div></div>
+          <span class="wa-dot ${wa.configured ? 'on' : 'off'}" title="${wa.configured ? 'Bağlı' : 'Yapılandırma bekleniyor'}"></span>
+        </div>
+        <div class="panel-body">
+          <div class="wa-status" style="margin-bottom:14px;">
+            <span class="wa-dot ${wa.configured ? 'on' : 'off'}"></span>
+            <div>
+              <strong style="display:block; color:var(--text-main); font-size:12px; margin-bottom:2px;">${wa.configured ? 'Gönderime hazır' : 'Yapılandırma bekleniyor'}</strong>
+              ${wa.configured ? 'Kimlik bilgileri kayıtlı. Hatırlatmalar bu hesap üzerinden gönderilir.' : 'Bilgileri kaydedip etkinleştirin. Anahtarlar işletme paneline hiçbir zaman gönderilmez.'}
+            </div>
+          </div>
+          <form id="form-whatsapp">
+            <label class="check-row" style="margin-bottom:14px;"><input type="checkbox" id="wa-enabled" ${wa.enabled ? 'checked' : ''}> WhatsApp hatırlatmalarını etkinleştir</label>
+            <div class="form-grid-2">
+              <div class="form-group"><label for="wa-phone-id">Phone Number ID</label><input id="wa-phone-id" value="${escapeHtml(wa.phone_number_id || '')}" placeholder="Örn: 109876543210987" autocomplete="off"></div>
+              <div class="form-group"><label for="wa-business-id">Business Account ID</label><input id="wa-business-id" value="${escapeHtml(wa.business_account_id || '')}" placeholder="Örn: 1029384756" autocomplete="off"></div>
+            </div>
+            <div class="form-group">
+              <label for="wa-token">Kalıcı erişim anahtarı</label>
+              <input id="wa-token" type="password" autocomplete="new-password" placeholder="${wa.token_set ? 'Kayıtlı anahtar — değiştirmek için yeni değer girin' : 'EAAG…'} ">
+              <p class="faint" style="font-size:10.5px; margin-top:5px;">Kayıtlı anahtar ekranda gösterilmez. Boş bırakırsanız mevcut anahtar korunur.</p>
+            </div>
+            <div class="form-group">
+              <label for="wa-template">Şablon adı</label>
+              <input id="wa-template" value="${escapeHtml(wa.template_name || 'appointment_reminder')}" placeholder="appointment_reminder">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">${svgIcon('shield', 13)} Bağlantıyı kaydet</button>
+            <p class="faint" style="font-size:10.5px; margin-top:9px; line-height:1.5;">Anahtarlar yalnızca sunucu tarafında saklanır; işletme portalinde görünmez veya değiştirilemez.</p>
+          </form>
+        </div>
+      </section>
+    </div>
+  `;
+
+  box.querySelector('#form-pricing').onsubmit = async (e) => {
+    e.preventDefault();
+    const pricing = {
+      trial: 0,
+      basic: Number(box.querySelector('#price-basic').value) || 0,
+      premium: Number(box.querySelector('#price-premium').value) || 0,
+      currency: 'TRY'
+    };
+    try {
+      await adminFetch('/api/admin/settings', {
+        method: 'POST',
+        body: JSON.stringify({ key: 'pricing', value: pricing, pricing })
+      });
+      toast('Fiyatlar kaydedildi.', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
+  box.querySelector('#form-whatsapp').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const saved = await adminFetch('/api/admin/whatsapp', {
+        method: 'POST',
+        body: JSON.stringify({
+          enabled: box.querySelector('#wa-enabled').checked,
+          phone_number_id: box.querySelector('#wa-phone-id').value.trim(),
+          business_account_id: box.querySelector('#wa-business-id').value.trim(),
+          access_token: box.querySelector('#wa-token').value.trim(),
+          template_name: box.querySelector('#wa-template').value.trim() || 'appointment_reminder'
+        })
+      });
+      toast(saved.configured ? 'WhatsApp bağlantısı kaydedildi ve etkin.' : 'WhatsApp ayarları kaydedildi.', 'success');
+      await renderManagerSettings(box);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
 }
 
 // --------------------------------------------------------------------------
@@ -2049,9 +3369,13 @@ async function renderBookingPage(container) {
 
     if (!services || services.length === 0) {
       card.innerHTML = `
-        <div style="padding:40px; text-align:center;">
-          <p>İşletme bulunamadı veya henüz aktif hizmet eklenmemiş.</p>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-back" style="margin-top:16px;">Ana Sayfaya Dön</button>
+        <div class="empty-state" style="padding:46px 24px;">
+          <div class="empty-icon" style="width:52px; height:52px;">${svgIcon('calendar', 22)}</div>
+          <strong>Randevu sayfası bulunamadı</strong>
+          İşletme kaydı kaldırılmış veya henüz hizmet eklenmemiş olabilir.
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-back">Ana sayfaya dön</button>
+          </div>
         </div>
       `;
       container.appendChild(card);
@@ -2067,9 +3391,9 @@ async function renderBookingPage(container) {
 
     card.innerHTML = `
       <div class="preview-top-banner">
-        <span>Randevu Planlama Sayfası</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-to-explore" style="color:#ffffff; padding:2px 8px;">
-          ${svgIcon('arrowLeft', 12)} Keşfete Dön
+        <span>Randevu talebi</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-to-explore">
+          ${svgIcon('arrowLeft', 12)} İşletmeler
         </button>
       </div>
 
@@ -2082,6 +3406,7 @@ async function renderBookingPage(container) {
           ${firmAddress ? `<span>${svgIcon('mapPin', 13)} ${firmAddress}</span>` : ''}
           <span><strong id="preview-active-price">₺${services[0].price || 0}</strong></span>
         </div>
+        ${firmDesc ? `<p class="booking-note" style="margin-top:10px;">${firmDesc}</p>` : ''}
       </div>
 
       <div style="padding:0 24px;">
@@ -2131,16 +3456,16 @@ async function renderBookingPage(container) {
             </label>
           </div>
 
-          <button type="submit" class="btn btn-dark btn-block" id="btn-submit-booking" style="padding:10px; font-size:14px; margin-top:8px;">
+          <button type="submit" class="btn btn-primary btn-block" id="btn-submit-booking" style="padding:10px; font-size:14px; margin-top:8px;">
             Randevuyu Onayla
           </button>
         </form>
 
-        <div id="booking-success-box" style="display:none; text-align:center; padding:24px; background:var(--bg-subtle); border-radius:var(--radius-md); margin-top:16px;">
-          <div style="color:var(--success); font-size:24px; margin-bottom:6px;">✓</div>
-          <h2 style="font-size:17px; font-weight:700; color:var(--text-main);">Randevu Talebiniz Alındı</h2>
-          <p style="font-size:12.5px; color:var(--text-muted); margin:4px 0 10px;">Takip kodunuz ile dilediğiniz an onay durumunu sorgulayabilirsiniz:</p>
-          <div id="booking-code-display" style="font-size:18px; font-weight:800; font-family:monospace; background:white; padding:8px 16px; border-radius:var(--radius-sm); border:1px solid var(--border-medium); display:inline-block; margin-bottom:12px;"></div>
+        <div id="booking-success-box" class="booking-success" style="display:none; margin-top:14px;">
+          <div style="color:var(--success); display:flex; justify-content:center; margin-bottom:6px;">${svgIcon('check', 22)}</div>
+          <h2 style="font-size:16px; font-weight:800; color:var(--text-main);">Talebiniz alındı</h2>
+          <p style="font-size:11.5px; color:var(--text-muted); margin:3px 0 2px;">İşletme onayladığında bu kodla durumu sorgulayabilirsiniz.</p>
+          <div id="booking-code-display" class="booking-code"></div>
         </div>
       </div>
 
@@ -2282,7 +3607,7 @@ async function renderBookingPage(container) {
         <div style="background:var(--bg-subtle); padding:14px; border-radius:var(--radius-sm); font-size:13px; border:1px solid var(--border-subtle);">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong>${a.firm_name}</strong>
-            <span class="status-badge badge-${a.status.toLowerCase()}">${a.status}</span>
+            <span class="status-badge ${statusClass(a.status)}">${a.status}</span>
           </div>
           <p style="margin-top:6px; color:var(--text-muted);">${a.service_name} · ${formatDate(a.starts_at)}</p>
           ${a.decision_note ? `<p style="margin-top:6px; font-size:12px; color:var(--primary);"><strong>İşletme Notu:</strong> ${a.decision_note}</p>` : ''}
@@ -2313,24 +3638,65 @@ async function renderBookingPage(container) {
 
 function renderBookingStatusOnly(container) {
   const card = document.createElement('div');
-  card.className = 'card';
-  card.style.maxWidth = '480px';
-  card.style.margin = '40px auto';
+  card.className = 'booking-preview-container';
   card.innerHTML = `
-    <h2>Randevu Durumu Sorgulama</h2>
-    <input type="text" id="code-only" value="${state.bookingCode}" placeholder="SP-XXXXXX" style="margin:10px 0;">
-    <button type="button" class="btn btn-primary btn-block" id="btn-c-check">Sorgula</button>
-    <div id="c-res" style="margin-top:14px;"></div>
-    <div style="margin-top:16px; text-align:center;"><a href="/">← Ana Sayfa</a></div>
+    <div class="preview-top-banner">
+      <span>Randevu takibi</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-status-home">${svgIcon('arrowLeft', 12)} Ana sayfa</button>
+    </div>
+    <div class="booking-preview-header">
+      <div class="booking-preview-logo">${svgIcon('calendar', 22)}</div>
+      <div class="booking-preview-host">Smart Planner</div>
+      <div class="booking-preview-title">Randevu durumu</div>
+      <p class="booking-preview-details">İşletmenin verdiği takip kodunu girin.</p>
+    </div>
+    <div class="booking-preview-body">
+      <form id="form-check-code" style="display:flex; gap:6px;">
+        <input type="text" id="code-only" class="key-input" value="${state.bookingCode}" placeholder="SP-XXXXXX" maxlength="12" required aria-label="Takip kodu">
+        <button type="submit" class="btn btn-primary">Sorgula</button>
+      </form>
+      <div id="c-res" style="margin-top:14px;"></div>
+    </div>
   `;
   container.appendChild(card);
-  card.querySelector('#btn-c-check').onclick = async () => {
-    const code = card.querySelector('#code-only').value.trim();
-    const rows = await api('/rest/v1/rpc/check_booking_status', { method: 'POST', body: JSON.stringify({ booking_code: code }) });
-    const res = card.querySelector('#c-res');
-    if (!rows.length) { res.innerHTML = '<p style="color:var(--danger);">Kayıt bulunamadı.</p>'; return; }
-    res.innerHTML = `<p><strong>${rows[0].firm_name}</strong>: ${rows[0].status} (${formatDate(rows[0].starts_at)})</p>`;
+
+  card.querySelector('#btn-status-home').onclick = () => {
+    state.bookingCode = '';
+    state.activeView = 'landing';
+    history.replaceState(null, '', '/');
+    render();
   };
+
+  const runCheck = async () => {
+    const code = card.querySelector('#code-only').value.trim();
+    const res = card.querySelector('#c-res');
+    if (!code) return toast('Takip kodunu girin.', 'warning');
+    try {
+      const rows = await api('/rest/v1/rpc/check_booking_status', { method: 'POST', body: JSON.stringify({ booking_code: code }) });
+      if (!rows.length) {
+        res.innerHTML = `<div class="wa-status"><span class="wa-dot off"></span><div>Bu kodla eşleşen randevu bulunamadı.</div></div>`;
+        return;
+      }
+      const a = rows[0];
+      res.innerHTML = `
+        <div class="panel">
+          <div class="panel-body">
+            <div class="row-between" style="margin-bottom:6px;">
+              <strong style="font-size:13px;">${a.firm_name}</strong>
+              <span class="status-badge ${statusClass(a.status)}">${a.status}</span>
+            </div>
+            <p class="muted" style="font-size:12px;">${a.service_name} · ${formatDate(a.starts_at)}</p>
+            ${a.decision_note ? `<p style="font-size:11.5px; color:var(--primary); margin-top:6px;">İşletme notu: ${a.decision_note}</p>` : ''}
+          </div>
+        </div>
+      `;
+    } catch (err) {
+      res.innerHTML = `<div class="wa-status"><span class="wa-dot off"></span><div>${err.message}</div></div>`;
+    }
+  };
+
+  card.querySelector('#form-check-code').onsubmit = (e) => { e.preventDefault(); runCheck(); };
+  if (state.bookingCode) runCheck();
 }
 
 window.addEventListener('DOMContentLoaded', init);

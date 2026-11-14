@@ -235,10 +235,13 @@ CREATE POLICY "Admin notifications accessible only by manager" ON public.admin_n
 -- ====================================================================
 
 -- KEŞFET REHBERİ (PUBLIC DIRECTORY)
+-- NOT: IN parametreleri ile RETURNS TABLE kolonları aynı adı taşıyamaz.
+-- Bu yüzden girişler p_ önekiyle adlandırılmıştır.
+DROP FUNCTION IF EXISTS public.public_directory(TEXT, TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public.public_directory(
-    query TEXT DEFAULT '',
-    category TEXT DEFAULT 'Tümü',
-    city TEXT DEFAULT 'Tümü'
+    p_query TEXT DEFAULT '',
+    p_category TEXT DEFAULT 'Tümü',
+    p_city TEXT DEFAULT 'Tümü'
 )
 RETURNS TABLE (
     id UUID,
@@ -261,6 +264,7 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 BEGIN
     RETURN QUERY
@@ -284,9 +288,9 @@ BEGIN
         COALESCE((SELECT MIN(s.price) FROM public.services s WHERE s.organization_id = o.id AND s.is_active = true), 0) AS min_price
     FROM public.organizations o
     WHERE o.license_status = 'active'
-      AND (category = 'Tümü' OR o.category = category)
-      AND (city = 'Tümü' OR o.city = city)
-      AND (query = '' OR (o.name ILIKE '%' || query || '%' OR o.description ILIKE '%' || query || '%' OR o.district ILIKE '%' || query || '%'))
+      AND (p_category = 'Tümü' OR o.category = p_category)
+      AND (p_city = 'Tümü' OR o.city = p_city)
+      AND (p_query = '' OR (o.name ILIKE '%' || p_query || '%' OR o.description ILIKE '%' || p_query || '%' OR o.district ILIKE '%' || p_query || '%'))
     ORDER BY o.created_at DESC;
 END;
 $$;

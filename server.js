@@ -273,8 +273,19 @@ class MemoryDB {
 
     this.settings = {
       pricing: { trial: 0, basic: 7500, premium: 15000, currency: 'TRY' },
-      whatsapp: { enabled: false, provider: 'whatsapp_cloud_api', phone_number_id: '', status: 'unconfigured' }
+      whatsapp: {
+        enabled: false,
+        provider: 'whatsapp_cloud_api',
+        phone_number_id: '',
+        business_account_id: '',
+        access_token: '',
+        template_name: 'appointment_reminder',
+        status: 'unconfigured',
+        updated_at: null
+      }
     };
+
+    this.support_tickets = [];
 
     this.whatsapp_logs = [
       {
@@ -310,6 +321,34 @@ class MemoryDB {
 }
 
 const db = new MemoryDB();
+const SUPPORT_STATUS_MAP = { open: true, in_progress: true, resolved: true, closed: true };
+const SUPPORT_PRIORITY_MAP = { low: true, normal: true, high: true, urgent: true };
+const SUPPORT_CATEGORY_MAP = { setup: true, billing: true, whatsapp: true, technical: true, other: true };
+
+function isManagerUser(user) {
+  return Boolean(user) && (
+    db.managers.includes(user.id) ||
+    db.managers.includes(user.email) ||
+    user.role === 'manager'
+  );
+}
+
+function whatsappConfig() {
+  const saved = db.settings.whatsapp || {};
+  const token = saved.access_token || process.env.WHATSAPP_TOKEN || process.env.WHATSAPP_API_KEY || '';
+  const phoneId = saved.phone_number_id || process.env.WHATSAPP_PHONE_NUMBER_ID || '';
+  const businessId = saved.business_account_id || process.env.WHATSAPP_BUSINESS_ACCOUNT_ID || '';
+  const enabled = saved.enabled === true;
+  return {
+    enabled,
+    configured: Boolean(enabled && token && phoneId),
+    provider: 'Meta WhatsApp Business Cloud API',
+    token,
+    phone_id: phoneId,
+    business_id: businessId,
+    template: saved.template_name || 'appointment_reminder'
+  };
+}
 
 // Basit oturum tablosu
 const sessions = new Map();
@@ -521,6 +560,168 @@ const server = http.createServer(async (req, res) => {
         return sendJson(200, fullKey);
       }
 
+      if (rpcName === 'manager_business_detail') {
+        if (!isManagerUser(user)) return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        const org = db.organizations.find(o => o.id === body.p_org_id);
+        if (!org) return sendJson(404, { message: 'İşletme bulunamadı.' });
+
+        const services = db.services.filter(s => s.organization_id === org.id);
+        const hours = db.business_hours.filter(h => h.organization_id === org.id).sort((a, b) => a.weekday - b.weekday);
+        const tickets = db.support_tickets.filter(t => t.organization_id === org.id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        const appts = db.appointments.filter(a => a.organization_id === org.id);
+        const revs = db.reviews.filter(r => r.organization_id === org.id);
+        const customers = db.customers.filter(c => c.organization_id === org.id);
+        const latest = appts.reduce((max, a) => Math.max(max, new Date(a.created_at || 0).getTime()), new Date(org.created_at || 0).getTime());
+        const avg = revs.length ? Number((revs.reduce((sum, r) => sum + Number(r.rating || 0), 0) / revs.length).toFixed(1)) : 0;
+
+        return sendJson(200, {
+          organization: {
+            ...org,
+            owner_email: db.users.find(u => u.id === org.owner_id)?.email || 'Belirtilmedi'
+          },
+          services,
+          hours,
+          tickets,
+          stats: {
+            total: appts.length,
+            completed: appts.filter(a => ['Tamamlandı', 'Geldi'].includes(a.status)).length,
+            cancelled: appts.filter(a => a.status === 'İptal').length,
+            pending: appts.filter(a => a.status === 'Bekliyor').length,
+            upcoming: appts.filter(a => new Date(a.starts_at).getTime() >= Date.now() && !['İptal', 'Gelmedi', 'Tamamlandı'].includes(a.status)).length,
+            customers: customers.length,
+            reviews: revs.length,
+            avg_rating: avg,
+            unanswered_reviews: revs.filter(r => r.reply === null || r.reply === undefined || r.reply === '').length,
+            last_activity: latest ? new Date(latest).toISOString() : null
+          }
+        });
+      }
+
+      if (rpcName === 'manager_update_business') {
+        if (!isManagerUser(user)) return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        const org = db.organizations.find(o => o.id === body.p_org_id);
+        if (!org) return sendJson(404, { message: 'İşletme bulunamadı.' });
+        const patch = body.p_patch && typeof body.p_patch === 'object' ? body.p_patch : {};
+        if (patch.plan && !['trial', 'basic', 'premium'].includes(patch.plan)) {
+          return sendJson(400, { message: 'Geçersiz paket.' });
+        }
+        if (patch.license_status && !['active', 'expired', 'cancelled'].includes(patch.license_status)) {
+          return sendJson(400, { message: 'Geçersiz lisans durumu.' });
+        }
+        const textFields = ['name', 'category', 'phone', 'email', 'address', 'city', 'district', 'description', 'logo_url', 'cover_url', 'instagram', 'website'];
+        for (const key of textFields) {
+          if (Object.prototype.hasOwnProperty.call(patch, key)) org[key] = String(patch[key] ?? '').trim();
+        }
+        if (!org.name) return sendJson(400, { message: 'İşletme adı zorunludur.' });
+        if (Array.isArray(patch.features)) org.features = patch.features.map(f => String(f).trim()).filter(Boolean);
+        if (Object.prototype.hasOwnProperty.call(patch, 'plan')) org.plan = patch.plan;
+        if (Object.prototype.hasOwnProperty.call(patch, 'license_status')) org.license_status = patch.license_status;
+        if (Object.prototype.hasOwnProperty.call(patch, 'trial_expires_at')) {
+          org.trial_expires_at = patch.trial_expires_at ? new Date(patch.trial_expires_at).toISOString() : null;
+        }
+        if (Object.prototype.hasOwnProperty.call(patch, 'auto_whatsapp_reminder')) {
+          org.auto_whatsapp_reminder = Boolean(patch.auto_whatsapp_reminder);
+        }
+        org.updated_at = new Date().toISOString();
+        return sendJson(200, { success: true, organization: org });
+      }
+
+      if (rpcName === 'manager_complete_business_setup') {
+        if (!isManagerUser(user)) return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        const org = db.organizations.find(o => o.id === body.p_org_id);
+        if (!org) return sendJson(404, { message: 'İşletme bulunamadı.' });
+
+        let createdHours = 0;
+        for (let weekday = 0; weekday < 7; weekday++) {
+          if (db.business_hours.some(h => h.organization_id === org.id && h.weekday === weekday)) continue;
+          db.business_hours.push({
+            id: 'bh-' + crypto.randomUUID().slice(0, 6),
+            organization_id: org.id,
+            weekday,
+            opens_at: weekday === 0 ? '10:00' : '09:00',
+            closes_at: weekday === 0 ? '17:00' : '18:00',
+            is_closed: weekday === 6
+          });
+          createdHours++;
+        }
+
+        let createdService = 0;
+        if (!db.services.some(s => s.organization_id === org.id && s.is_active)) {
+          db.services.push({
+            id: 'svc-' + crypto.randomUUID().slice(0, 8),
+            organization_id: org.id,
+            name: 'Standart Randevu',
+            duration_minutes: 30,
+            price: 0,
+            is_active: true
+          });
+          createdService = 1;
+        }
+
+        org.license_status = 'active';
+        if (org.plan === 'trial' && !org.trial_expires_at) {
+          org.trial_expires_at = new Date(Date.now() + 15 * 86400000).toISOString();
+        }
+        org.updated_at = new Date().toISOString();
+        return sendJson(200, { success: true, created_hours: createdHours, created_service: createdService });
+      }
+
+      if (rpcName === 'manager_add_service') {
+        if (!isManagerUser(user)) return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        const org = db.organizations.find(o => o.id === body.p_org_id);
+        if (!org) return sendJson(404, { message: 'İşletme bulunamadı.' });
+        const name = String(body.p_name || '').trim();
+        const duration = Number(body.p_duration);
+        const price = Number(body.p_price);
+        if (name.length < 2) return sendJson(400, { message: 'Hizmet adı zorunludur.' });
+        if (!Number.isFinite(duration) || duration < 5 || duration > 480) return sendJson(400, { message: 'Süre 5-480 dakika arasında olmalıdır.' });
+        if (!Number.isFinite(price) || price < 0) return sendJson(400, { message: 'Geçerli bir fiyat girin.' });
+        const service = {
+          id: 'svc-' + crypto.randomUUID().slice(0, 8),
+          organization_id: org.id,
+          name,
+          duration_minutes: duration,
+          price,
+          is_active: true
+        };
+        db.services.push(service);
+        return sendJson(200, service);
+      }
+
+      if (rpcName === 'manager_delete_service') {
+        if (!isManagerUser(user)) return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        const before = db.services.length;
+        db.services = db.services.filter(s => s.id !== body.p_service_id);
+        return sendJson(200, { success: true, deleted: before - db.services.length });
+      }
+
+      if (rpcName === 'manager_support_tickets') {
+        if (!isManagerUser(user)) return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        const list = db.support_tickets.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).map(t => {
+          const org = db.organizations.find(o => o.id === t.organization_id);
+          return {
+            ...t,
+            business_name: org?.name || 'İşletme',
+            owner_email: db.users.find(u => u.id === org?.owner_id)?.email || org?.email || ''
+          };
+        });
+        return sendJson(200, list);
+      }
+
+      if (rpcName === 'manager_reply_support') {
+        if (!isManagerUser(user)) return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        const ticket = db.support_tickets.find(t => t.id === body.p_ticket_id);
+        if (!ticket) return sendJson(404, { message: 'Destek talebi bulunamadı.' });
+        if (body.p_status && !Object.keys(SUPPORT_STATUS_MAP).includes(body.p_status)) {
+          return sendJson(400, { message: 'Geçersiz destek durumu.' });
+        }
+        if (typeof body.p_reply === 'string') ticket.admin_reply = body.p_reply.trim();
+        if (body.p_status) ticket.status = body.p_status;
+        ticket.resolved_at = ['resolved', 'closed'].includes(ticket.status) ? (ticket.resolved_at || new Date().toISOString()) : null;
+        ticket.updated_at = new Date().toISOString();
+        return sendJson(200, { success: true, ticket });
+      }
+
       if (rpcName === 'activate_license_key') {
         if (!user) return sendJson(401, { message: 'Giriş yapmalısınız' });
         const { key_input } = body;
@@ -555,19 +756,22 @@ const server = http.createServer(async (req, res) => {
       // KEŞFET & GENEL İŞLETME REHBERİ (EXPLORE)
       // ==========================================
       if (rpcName === 'public_directory') {
-        const { query, category, city } = body || {};
+        const { p_query, p_category, p_city, query, category, city } = body || {};
+        const searchQuery = p_query ?? query;
+        const searchCategory = p_category ?? category;
+        const searchCity = p_city ?? city;
         let list = db.organizations.filter(o => o.license_status === 'active');
 
-        if (category && category !== 'Tümü') {
-          list = list.filter(o => o.category === category);
+        if (searchCategory && searchCategory !== 'Tümü') {
+          list = list.filter(o => o.category === searchCategory);
         }
 
-        if (city && city !== 'Tümü') {
-          list = list.filter(o => o.city === city);
+        if (searchCity && searchCity !== 'Tümü') {
+          list = list.filter(o => o.city === searchCity);
         }
 
-        if (query) {
-          const q = query.toLowerCase();
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
           list = list.filter(o => 
             o.name.toLowerCase().includes(q) || 
             (o.description || '').toLowerCase().includes(q) ||
@@ -831,6 +1035,12 @@ const server = http.createServer(async (req, res) => {
         const { review_id, reply_text } = body;
         const rev = db.reviews.find(r => r.id === review_id);
         if (!rev) return sendJson(404, { message: 'Yorum bulunamadı' });
+
+        // Yalnızca yorumun ait olduğu işletmenin sahibi veya platform yöneticisi yanıtlayabilir.
+        const reviewOrg = db.organizations.find(o => o.id === rev.organization_id);
+        const canReply = db.managers.includes(user.id) || db.managers.includes(user.email) || reviewOrg?.owner_id === user.id;
+        if (!canReply) return sendJson(403, { message: 'Bu yoruma yanıt verme yetkiniz yok.' });
+
         rev.reply = reply_text;
         rev.replied_at = new Date().toISOString();
         return sendJson(200, { success: true, message: 'Yanıt kaydedildi' });
@@ -981,12 +1191,53 @@ const server = http.createServer(async (req, res) => {
           if (status) list = list.filter(a => a.status === status);
           return sendJson(200, list);
         }
+        if (req.method === 'POST') {
+          const body = await readJson();
+          const newAppt = {
+            id: 'apt-' + crypto.randomUUID().slice(0, 8),
+            organization_id: body.organization_id,
+            service_id: body.service_id || null,
+            service_name: body.service_name || 'Hizmet',
+            customer_name: body.customer_name || 'Müşteri',
+            customer_phone: body.customer_phone || '',
+            starts_at: body.starts_at,
+            ends_at: body.ends_at,
+            status: body.status || 'Bekliyor',
+            notes: body.notes || '',
+            decision_note: body.decision_note || '',
+            booking_code: 'SP-' + crypto.randomUUID().slice(0, 6).toUpperCase(),
+            created_at: new Date().toISOString()
+          };
+          db.appointments.push(newAppt);
+
+          // Aynı telefonla müşteri kaydı yoksa CRM listesine ekle
+          if (newAppt.customer_phone && !db.customers.some(c => c.organization_id === newAppt.organization_id && c.phone === newAppt.customer_phone)) {
+            db.customers.push({
+              id: 'cust-' + crypto.randomUUID().slice(0, 8),
+              organization_id: newAppt.organization_id,
+              name: newAppt.customer_name,
+              phone: newAppt.customer_phone,
+              email: '',
+              consent_given: true,
+              notes: '',
+              created_at: new Date().toISOString()
+            });
+          }
+
+          return sendJson(201, newAppt);
+        }
         if (req.method === 'PATCH') {
           const body = await readJson();
           const id = params.get('id')?.replace('eq.', '');
           const appt = db.appointments.find(a => a.id === id);
           if (appt) Object.assign(appt, body);
           return sendJson(200, appt);
+        }
+        if (req.method === 'DELETE') {
+          const id = params.get('id')?.replace('eq.', '');
+          const before = db.appointments.length;
+          db.appointments = db.appointments.filter(a => a.id !== id);
+          return sendJson(200, { success: true, deleted: before - db.appointments.length });
         }
       }
 
@@ -1024,6 +1275,68 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      // SUPPORT TICKETS
+      if (table === 'support_tickets') {
+        if (!user) return sendJson(401, { message: 'Oturum açın' });
+        const managerUser = isManagerUser(user);
+        const ownOrg = db.organizations.find(o => o.owner_id === user.id);
+
+        if (req.method === 'GET') {
+          const requestedOrg = params.get('organization_id')?.replace('eq.', '');
+          const orgId = managerUser ? requestedOrg : ownOrg?.id;
+          if (!managerUser && !orgId) return sendJson(200, []);
+          let list = db.support_tickets.filter(t => !orgId || t.organization_id === orgId);
+          const status = params.get('status')?.replace('eq.', '');
+          if (status) list = list.filter(t => t.status === status);
+          list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+          return sendJson(200, list);
+        }
+
+        if (req.method === 'POST') {
+          const body = await readJson();
+          if (!managerUser && body.organization_id !== ownOrg?.id) {
+            return sendJson(403, { message: 'Bu işletme için destek talebi oluşturamazsınız.' });
+          }
+          const subject = String(body.subject || '').trim();
+          const message = String(body.message || '').trim();
+          const category = SUPPORT_CATEGORY_MAP[body.category] ? body.category : 'other';
+          const priority = SUPPORT_PRIORITY_MAP[body.priority] ? body.priority : 'normal';
+          if (subject.length < 3 || subject.length > 160) return sendJson(400, { message: 'Konu 3-160 karakter arasında olmalıdır.' });
+          if (message.length < 5 || message.length > 4000) return sendJson(400, { message: 'Mesaj 5-4000 karakter arasında olmalıdır.' });
+          const ticket = {
+            id: 'ticket-' + crypto.randomUUID().slice(0, 8),
+            organization_id: body.organization_id,
+            subject,
+            message,
+            category,
+            priority,
+            status: 'open',
+            admin_reply: '',
+            created_by: user.email || body.created_by || '',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            resolved_at: null
+          };
+          db.support_tickets.unshift(ticket);
+          const orgName = db.organizations.find(o => o.id === ticket.organization_id)?.name || 'İşletme';
+          db.notifyAdmin('system', 'Yeni Destek Talebi', `${orgName} (${ticket.created_by}) destek talebi oluşturdu: ${subject}`, { ticketId: ticket.id, orgId: ticket.organization_id, priority: ticket.priority });
+          return sendJson(201, ticket);
+        }
+
+        if (req.method === 'PATCH') {
+          if (!managerUser) return sendJson(403, { message: 'Destek taleplerini yalnızca yönetici güncelleyebilir.' });
+          const body = await readJson();
+          const id = params.get('id')?.replace('eq.', '');
+          const ticket = db.support_tickets.find(t => t.id === id);
+          if (!ticket) return sendJson(404, { message: 'Destek talebi bulunamadı.' });
+          if (typeof body.admin_reply === 'string') ticket.admin_reply = body.admin_reply.trim();
+          if (body.status && SUPPORT_STATUS_MAP[body.status]) ticket.status = body.status;
+          ticket.resolved_at = ['resolved', 'closed'].includes(ticket.status) ? (ticket.resolved_at || new Date().toISOString()) : null;
+          ticket.updated_at = new Date().toISOString();
+          return sendJson(200, ticket);
+        }
+      }
+
       // SYSTEM SETTINGS
       if (table === 'system_settings') {
         return sendJson(200, [
@@ -1037,31 +1350,55 @@ const server = http.createServer(async (req, res) => {
     // API UÇ NOKTALARI
     // ----------------------------------------------------
     if (pathname === '/api/whatsapp/status') {
-      const isConfigured = Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
+      const cfg = whatsappConfig();
       return sendJson(200, {
-        configured: isConfigured,
-        provider: 'Meta WhatsApp Business Cloud API',
-        phone_number_id_set: Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID),
-        token_set: Boolean(process.env.WHATSAPP_TOKEN),
-        status: isConfigured ? 'connected' : 'unconfigured',
-        message: isConfigured 
-          ? 'WhatsApp Cloud API bağlantısı aktif.' 
-          : 'WhatsApp sağlayıcı anahtarları (WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID) henüz yapılandırılmadı. Mesajlar kuyrukta tutulmaktadır.'
+        configured: cfg.configured,
+        enabled: cfg.enabled,
+        provider: cfg.provider,
+        status: cfg.configured ? 'connected' : 'unconfigured',
+        message: cfg.configured
+          ? 'WhatsApp Cloud API bağlantısı aktif.'
+          : 'WhatsApp servisi yönetici tarafından henüz etkinleştirilmedi. Mesajlar kuyrukta bekletilir.'
       });
     }
 
     if (pathname === '/api/whatsapp/send' && req.method === 'POST') {
+      if (!isManagerUser(user)) return sendJson(403, { message: 'WhatsApp gönderimi yalnızca yöneticiye açıktır.' });
       const body = await readJson();
-      const isConfigured = Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
-      if (!isConfigured) {
+      const cfg = whatsappConfig();
+      if (!cfg.configured) {
         return sendJson(503, {
           success: false,
           status: 'unconfigured',
-          error: 'WhatsApp sağlayıcısı yapılandırılmamış. Mesaj kuyruk kaydı olarak saklandı.',
+          error: 'WhatsApp servisi yapılandırılmamış. Mesaj gönderilmedi.',
           queued: true
         });
       }
-      return sendJson(200, { success: true, status: 'sent', messageId: 'wa-' + crypto.randomUUID().slice(0, 8) });
+      if (!body.to) return sendJson(400, { message: 'Alıcı telefon numarası zorunludur.' });
+      let cleanPhone = String(body.to).replace(/\D/g, '');
+      if (cleanPhone.startsWith('0')) cleanPhone = '90' + cleanPhone.slice(1);
+      else if (!cleanPhone.startsWith('90') && cleanPhone.length === 10) cleanPhone = '90' + cleanPhone;
+      try {
+        const graphRes = await fetch(`https://graph.facebook.com/v19.0/${cfg.phone_id}/messages`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            to: cleanPhone,
+            type: 'template',
+            template: {
+              name: body.templateName || cfg.template,
+              language: { code: 'tr' },
+              components: body.components || [{ type: 'body', parameters: (body.parameters || []).map(p => ({ type: 'text', text: String(p) })) }]
+            }
+          })
+        });
+        const data = await graphRes.json();
+        if (!graphRes.ok) return sendJson(graphRes.status, { success: false, status: 'failed', error: data.error?.message || 'WhatsApp API hatası', details: data });
+        return sendJson(200, { success: true, status: 'sent', messageId: data.messages?.[0]?.id || null });
+      } catch (err) {
+        return sendJson(502, { success: false, status: 'failed', error: err.message });
+      }
     }
 
     if (pathname === '/api/cron/whatsapp-reminders') {
@@ -1073,14 +1410,58 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/admin/settings') {
+      if (!isManagerUser(user)) return sendJson(403, { message: 'Bu ayarlar yalnızca yöneticiye açıktır.' });
       if (req.method === 'GET') {
-        return sendJson(200, db.settings);
+        return sendJson(200, { pricing: db.settings.pricing });
       }
       if (req.method === 'POST') {
         const body = await readJson();
         if (body.pricing) db.settings.pricing = body.pricing;
-        if (body.whatsapp) db.settings.whatsapp = body.whatsapp;
-        return sendJson(200, { success: true, settings: db.settings });
+        return sendJson(200, { success: true, pricing: db.settings.pricing });
+      }
+    }
+
+    if (pathname === '/api/admin/whatsapp') {
+      if (!isManagerUser(user)) return sendJson(403, { message: 'WhatsApp ayarları yalnızca yöneticiye açıktır.' });
+      const cfg = db.settings.whatsapp || {};
+      if (req.method === 'GET') {
+        const current = whatsappConfig();
+        return sendJson(200, {
+          enabled: Boolean(cfg.enabled),
+          configured: current.configured,
+          provider: 'Meta WhatsApp Business Cloud API',
+          phone_number_id: cfg.phone_number_id || '',
+          business_account_id: cfg.business_account_id || '',
+          template_name: cfg.template_name || 'appointment_reminder',
+          token_set: Boolean(cfg.access_token),
+          updated_at: cfg.updated_at || null,
+          message: current.configured ? 'Gönderime hazır.' : 'Yapılandırma bekleniyor.'
+        });
+      }
+      if (req.method === 'POST') {
+        const body = await readJson();
+        const next = { ...cfg };
+        next.enabled = Boolean(body.enabled);
+        next.phone_number_id = String(body.phone_number_id || '').trim();
+        next.business_account_id = String(body.business_account_id || '').trim();
+        next.template_name = String(body.template_name || 'appointment_reminder').trim() || 'appointment_reminder';
+        const incomingToken = String(body.access_token || '').trim();
+        if (incomingToken) next.access_token = incomingToken;
+        if (next.enabled && (!next.phone_number_id || !next.access_token)) {
+          return sendJson(400, { message: 'Etkinleştirmek için Phone Number ID ve erişim anahtarı gereklidir.' });
+        }
+        next.provider = 'whatsapp_cloud_api';
+        next.status = next.enabled && next.phone_number_id && next.access_token ? 'configured' : 'unconfigured';
+        next.updated_at = new Date().toISOString();
+        db.settings.whatsapp = next;
+        const current = whatsappConfig();
+        return sendJson(200, {
+          success: true,
+          enabled: next.enabled,
+          configured: current.configured,
+          token_set: Boolean(next.access_token),
+          message: current.configured ? 'WhatsApp bağlantısı etkin.' : 'Ayarlar kaydedildi; etkinleştirmek için bilgileri tamamlayın.'
+        });
       }
     }
 

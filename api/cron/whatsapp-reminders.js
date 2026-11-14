@@ -1,6 +1,8 @@
 // api/cron/whatsapp-reminders.js
 // Zamanlanmış WhatsApp Hatırlatma Arka Plan Görevi (Cron Job)
 
+import { loadWhatsAppConfig } from '../_whatsapp.js';
+
 export default async function handler(req, res) {
   // CRON_SECRET koruması
   const authHeader = req.headers.authorization;
@@ -11,8 +13,6 @@ export default async function handler(req, res) {
 
   const supabaseUrl = process.env.SUPABASE_URL || 'https://lbcjdzqbkyspxhdxghwc.supabase.co';
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const waToken = process.env.WHATSAPP_TOKEN;
-  const waPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
   if (!supabaseServiceKey) {
     return res.status(500).json({
@@ -20,6 +20,9 @@ export default async function handler(req, res) {
     });
   }
 
+  const waConfig = await loadWhatsAppConfig();
+  const waToken = waConfig.token;
+  const waPhoneId = waConfig.phoneId;
   const nowIso = new Date().toISOString();
 
   try {
@@ -51,7 +54,7 @@ export default async function handler(req, res) {
       }
 
       // 3. WhatsApp Sağlayıcısı Bağlı mı?
-      if (!waToken || !waPhoneId) {
+      if (!waConfig.configured || !waToken || !waPhoneId) {
         await updateLogStatus(supabaseUrl, supabaseServiceKey, item.id, 'unconfigured', 'WhatsApp Cloud API anahtarları tanımlı değil.');
         results.push({ id: item.id, status: 'unconfigured' });
         continue;

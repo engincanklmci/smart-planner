@@ -1,12 +1,13 @@
 // Smart Planner Service Worker
-const CACHE_NAME = 'smart-planner-v2.1';
+const CACHE_NAME = 'smart-planner-v3.1';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/styles.css',
   '/app.js',
   '/manifest.webmanifest',
-  '/assets/logo.svg',
+  '/assets/logo-business.svg',
+  '/assets/logo-admin.svg',
   '/assets/favicon.svg'
 ];
 
@@ -42,19 +43,21 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  if (event.request.method !== 'GET') return;
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== location.origin) return;
+
+  // Arayüz güncellemeleri anında görünsün: önce ağ, çevrimdışıysa önbellek.
   event.respondWith(
-    caches.match(event.request).then(cachedResponse => {
-      if (cachedResponse) {
-        // Arka planda güncelle (stale-while-revalidate)
-        fetch(event.request).then(networkResponse => {
-          if (networkResponse && networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResponse));
-          }
-        }).catch(() => {});
-        return cachedResponse;
-      }
-      return fetch(event.request);
-    })
+    fetch(event.request)
+      .then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request).then(cached => cached || caches.match('/')))
   );
 });
 

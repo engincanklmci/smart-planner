@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /app.js
+Disallow: /server.js
+Disallow: /sw.js
+
+Sitemap: https://smartplanner.app/sitemap.xml
