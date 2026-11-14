@@ -19,13 +19,62 @@ class MemoryDB {
   }
 
   reset() {
+    // Özel Yönetici ve İşletme Kullanıcıları
     this.users = [
-      { id: 'usr-admin-1', email: 'admin@smartplanner.app', password: 'Password123!', role: 'manager' },
-      { id: 'usr-biz-1', email: 'kuafor@smartplanner.app', password: 'Password123!', role: 'business' },
-      { id: 'usr-biz-2', email: 'klinik@smartplanner.app', password: 'Password123!', role: 'business' }
+      {
+        id: 'usr-admin-owner',
+        email: 'kelemci.engincan@gmail.com',
+        password: 'enogce3943',
+        role: 'manager'
+      },
+      {
+        id: 'usr-admin-1',
+        email: 'admin@smartplanner.app',
+        password: 'Password123!',
+        role: 'manager'
+      },
+      {
+        id: 'usr-biz-1',
+        email: 'kuafor@smartplanner.app',
+        password: 'Password123!',
+        role: 'business'
+      },
+      {
+        id: 'usr-biz-2',
+        email: 'klinik@smartplanner.app',
+        password: 'Password123!',
+        role: 'business'
+      }
     ];
 
-    this.managers = ['usr-admin-1', 'admin@smartplanner.app'];
+    this.managers = [
+      'usr-admin-owner',
+      'kelemci.engincan@gmail.com',
+      'usr-admin-1',
+      'admin@smartplanner.app'
+    ];
+
+    // Yöneticiye Anlık Bildirimler (Live Admin Notifications Feed)
+    this.admin_notifications = [
+      {
+        id: 'notif-1',
+        type: 'signup',
+        title: 'Yeni İşletme Kaydı',
+        message: 'Elit Saç & Güzellik Stüdyosu (kuafor@smartplanner.app) sisteme başarıyla kaydoldu.',
+        meta: { email: 'kuafor@smartplanner.app', orgName: 'Elit Saç & Güzellik Stüdyosu' },
+        is_read: false,
+        created_at: new Date(Date.now() - 3600000).toISOString()
+      },
+      {
+        id: 'notif-2',
+        type: 'login',
+        title: 'İşletme Giriş Yaptı',
+        message: 'Nova Danışmanlık ve Terapi Merkezi (klinik@smartplanner.app) az önce oturum açtı.',
+        meta: { email: 'klinik@smartplanner.app', orgName: 'Nova Danışmanlık ve Terapi Merkezi' },
+        is_read: false,
+        created_at: new Date(Date.now() - 1800000).toISOString()
+      }
+    ];
 
     this.organizations = [
       {
@@ -36,6 +85,20 @@ class MemoryDB {
         phone: '+90 532 100 20 30',
         email: 'kuafor@smartplanner.app',
         address: 'Bağdat Caddesi No:142 Kadıköy / İstanbul',
+        city: 'İstanbul',
+        district: 'Kadıköy',
+        category: 'Güzellik & Saç Tasarım',
+        description: '20 yılı aşkın tecrübemizle modern saç tasarımı, profesyonel renklendirme ve organik bakım ritüelleri sunuyoruz. Randevulu ve hijyenik hizmet anlayışı.',
+        logo_url: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=300&q=80',
+        cover_url: 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1200&q=80',
+        instagram: '@elitsacguzellik',
+        website: 'https://elitsacguzellik.com',
+        features: ['Randevulu Çalışma', 'Kredi Kartı Geçerli', 'Klimalı Salon', 'Ücretsiz WiFi', 'İkram & Kahve', 'Otopark'],
+        gallery: [
+          'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80'
+        ],
         timezone: 'Europe/Istanbul',
         plan: 'trial',
         license_status: 'active',
@@ -52,6 +115,19 @@ class MemoryDB {
         phone: '+90 555 987 65 43',
         email: 'klinik@smartplanner.app',
         address: 'Levent Mah. Cömert Sok. No:5 Beşiktaş / İstanbul',
+        city: 'İstanbul',
+        district: 'Beşiktaş',
+        category: 'Danışmanlık & Sağlık',
+        description: 'Bireysel terapi, çift terapisi ve kurumsal gelişim danışmanlığı alanlarında uzman psikolog kadromuzla yanınızdayız.',
+        logo_url: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=300&q=80',
+        cover_url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+        instagram: '@novaterapimerkezi',
+        website: 'https://novaterapi.com',
+        features: ['Online & Yüz Yüze', 'Kredi Kartı Geçerli', 'Sessiz Terapi Odaları', 'Engelli Erişimi'],
+        gallery: [
+          'https://images.unsplash.com/photo-1527689368864-3a821dbccc34?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80'
+        ],
         timezone: 'Europe/Istanbul',
         plan: 'basic',
         license_status: 'active',
@@ -69,7 +145,6 @@ class MemoryDB {
       { id: 'svc-4', organization_id: 'org-biz-2', name: 'Bireysel Danışmanlık Seansı', duration_minutes: 50, price: 1800, is_active: true }
     ];
 
-    // Haftanın her günü çalışma saatleri (1=Pazartesi .. 6=Cumartesi açık, 0=Pazar kapalı)
     this.business_hours = [];
     for (let i = 0; i < 7; i++) {
       this.business_hours.push({
@@ -78,7 +153,7 @@ class MemoryDB {
         weekday: i,
         opens_at: '09:00',
         closes_at: '19:00',
-        is_closed: i === 0 // Pazar kapalı
+        is_closed: i === 0
       });
       this.business_hours.push({
         id: `bh-2-${i}`,
@@ -86,7 +161,7 @@ class MemoryDB {
         weekday: i,
         opens_at: '10:00',
         closes_at: '18:00',
-        is_closed: i === 0 || i === 6 // Hafta sonu kapalı
+        is_closed: i === 0 || i === 6
       });
     }
 
@@ -107,7 +182,6 @@ class MemoryDB {
       { id: 'cust-2', organization_id: 'org-biz-1', name: 'Burak Demir', phone: '+90 544 333 44 55', email: 'burak@example.com', consent_given: true, notes: 'Hafta içi akşamları tercih ediyor.' }
     ];
 
-    // Örnek randevular
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tomorrowDateStr = tomorrow.toISOString().split('T')[0];
@@ -194,18 +268,6 @@ class MemoryDB {
         activated_at: new Date(Date.now() - 30 * 86400000).toISOString(),
         expires_at: null,
         created_at: new Date(Date.now() - 35 * 86400000).toISOString()
-      },
-      {
-        id: 'lic-3',
-        customer: 'Gelecek Müşteri Yedek Lisans',
-        plan: 'premium',
-        key_code: 'SP-PR-PREM-7711',
-        key_prefix: 'SP-PR-PREM',
-        status: 'unused',
-        activated_by_org_id: null,
-        activated_at: null,
-        expires_at: null,
-        created_at: new Date().toISOString()
       }
     ];
 
@@ -230,11 +292,26 @@ class MemoryDB {
       }
     ];
   }
+
+  // Yöneticiye anlık bildirim ekleme yardımcısı
+  notifyAdmin(type, title, message, meta = {}) {
+    const notif = {
+      id: 'notif-' + crypto.randomUUID().slice(0, 8),
+      type,
+      title,
+      message,
+      meta,
+      is_read: false,
+      created_at: new Date().toISOString()
+    };
+    this.admin_notifications.unshift(notif);
+    return notif;
+  }
 }
 
 const db = new MemoryDB();
 
-// Basit JWT simülasyonu
+// Basit oturum tablosu
 const sessions = new Map();
 
 function createToken(user) {
@@ -257,7 +334,6 @@ function getUserFromToken(authHeader) {
 // HTTP İSTEK İŞLEYİCİSİ
 // ==========================================
 const server = http.createServer(async (req, res) => {
-  // CORS Başlıkları
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, apikey, Prefer');
@@ -270,7 +346,6 @@ const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsedUrl.pathname;
 
-  // JSON gövde okuyucu
   const readJson = () => new Promise((resolve) => {
     let body = '';
     req.on('data', chunk => { body += chunk; });
@@ -292,12 +367,12 @@ const server = http.createServer(async (req, res) => {
 
   try {
     // ----------------------------------------------------
-    // AUTH UÇ NOKTALARI (/auth/v1/...)
+    // AUTH UÇ NOKTALARI
     // ----------------------------------------------------
     if (pathname === '/auth/v1/signup' && req.method === 'POST') {
-      const { email, password } = await readJson();
+      const { email, password, orgName } = await readJson();
       if (!email || !password) return sendJson(400, { message: 'E-posta ve şifre zorunludur' });
-      
+
       const existing = db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
       if (existing) return sendJson(400, { message: 'Bu e-posta adresi ile kayıtlı bir hesap zaten var.' });
 
@@ -308,6 +383,15 @@ const server = http.createServer(async (req, res) => {
         role: 'business'
       };
       db.users.push(newUser);
+
+      // Yöneticiye anlık bildirim kaydı
+      db.notifyAdmin(
+        'signup',
+        'Yeni İşletme Kaydı',
+        `${orgName || 'Yeni İşletme'} (${email}) sisteme kaydoldu ve 15 günlük deneme başlattı.`,
+        { email, orgName }
+      );
+
       const token = createToken(newUser);
       return sendJson(200, { access_token: token, user: { id: newUser.id, email: newUser.email, role: newUser.role } });
     }
@@ -318,6 +402,18 @@ const server = http.createServer(async (req, res) => {
       if (!found) {
         return sendJson(400, { message: 'Geçersiz e-posta veya şifre.' });
       }
+
+      // Eğer işletme kullanıcısı giriş yapıyorsa yöneticiye bildirim ekle
+      if (found.role === 'business') {
+        const userOrg = db.organizations.find(o => o.owner_id === found.id);
+        db.notifyAdmin(
+          'login',
+          'İşletme Giriş Yaptı',
+          `${userOrg?.name || 'Kayıtlı İşletme'} (${found.email}) sisteme giriş yaptı.`,
+          { email: found.email, orgId: userOrg?.id }
+        );
+      }
+
       const token = createToken(found);
       return sendJson(200, { access_token: token, user: { id: found.id, email: found.email, role: found.role } });
     }
@@ -341,6 +437,21 @@ const server = http.createServer(async (req, res) => {
         return sendJson(200, isMgr);
       }
 
+      if (rpcName === 'manager_notifications') {
+        if (!user || (!db.managers.includes(user.id) && !db.managers.includes(user.email))) {
+          return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        }
+        return sendJson(200, db.admin_notifications);
+      }
+
+      if (rpcName === 'manager_mark_notifications_read') {
+        if (!user || (!db.managers.includes(user.id) && !db.managers.includes(user.email))) {
+          return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
+        }
+        db.admin_notifications.forEach(n => { n.is_read = true; });
+        return sendJson(200, { success: true });
+      }
+
       if (rpcName === 'manager_business_metrics') {
         if (!user || (!db.managers.includes(user.id) && !db.managers.includes(user.email))) {
           return sendJson(400, { code: 'P0001', message: 'Yetkisiz erişim' });
@@ -358,6 +469,7 @@ const server = http.createServer(async (req, res) => {
             business_id: org.id,
             business_name: org.name,
             owner_email: db.users.find(u => u.id === org.owner_id)?.email || 'Belirtilmedi',
+            category: org.category,
             plan: org.plan,
             license_status: org.license_status,
             trial_expires_at: org.trial_expires_at,
@@ -439,6 +551,61 @@ const server = http.createServer(async (req, res) => {
         return sendJson(200, { success: true, plan: lic.plan, expires_at: newExpires, message: 'Lisans başarıyla etkinleştirildi.' });
       }
 
+      // ==========================================
+      // KEŞFET & GENEL İŞLETME REHBERİ (EXPLORE)
+      // ==========================================
+      if (rpcName === 'public_directory') {
+        const { query, category, city } = body || {};
+        let list = db.organizations.filter(o => o.license_status === 'active');
+
+        if (category && category !== 'Tümü') {
+          list = list.filter(o => o.category === category);
+        }
+
+        if (city && city !== 'Tümü') {
+          list = list.filter(o => o.city === city);
+        }
+
+        if (query) {
+          const q = query.toLowerCase();
+          list = list.filter(o => 
+            o.name.toLowerCase().includes(q) || 
+            (o.description || '').toLowerCase().includes(q) ||
+            (o.district || '').toLowerCase().includes(q) ||
+            (o.category || '').toLowerCase().includes(q)
+          );
+        }
+
+        const enriched = list.map(org => {
+          const svcs = db.services.filter(s => s.organization_id === org.id && s.is_active);
+          const revs = db.reviews.filter(r => r.organization_id === org.id);
+          const avgRating = revs.length ? Number((revs.reduce((acc, r) => acc + r.rating, 0) / revs.length).toFixed(1)) : 5.0;
+          const minPrice = svcs.length ? Math.min(...svcs.map(s => s.price || 0)) : 0;
+
+          return {
+            id: org.id,
+            name: org.name,
+            booking_link: org.booking_link,
+            category: org.category || 'Hizmet & Bakım',
+            description: org.description || '',
+            logo_url: org.logo_url || '',
+            cover_url: org.cover_url || '',
+            address: org.address || '',
+            city: org.city || 'İstanbul',
+            district: org.district || '',
+            phone: org.phone || '',
+            features: org.features || [],
+            gallery: org.gallery || [],
+            avg_rating: avgRating,
+            review_count: revs.length,
+            services_count: svcs.length,
+            min_price: minPrice
+          };
+        });
+
+        return sendJson(200, enriched);
+      }
+
       if (rpcName === 'public_services') {
         const { link } = body;
         const org = db.organizations.find(o => o.booking_link === link);
@@ -449,6 +616,11 @@ const server = http.createServer(async (req, res) => {
           firm: org.name,
           phone: org.phone,
           address: org.address,
+          description_firm: org.description,
+          logo_url: org.logo_url,
+          cover_url: org.cover_url,
+          gallery: org.gallery || [],
+          features: org.features || [],
           name: s.name,
           duration_minutes: s.duration_minutes,
           price: s.price,
@@ -486,7 +658,6 @@ const server = http.createServer(async (req, res) => {
           const slotEnd = new Date(slotStart.getTime() + durationMin * 60000);
 
           if (slotStart > now) {
-            // Mola kontrolü
             const inBreak = db.break_times.some(b => {
               if (b.organization_id !== org.id) return false;
               if (b.date && b.date !== day) return false;
@@ -498,7 +669,6 @@ const server = http.createServer(async (req, res) => {
             });
 
             if (!inBreak) {
-              // Randevu çakışma kontrolü (kısmi örtüşme & tam çakışma)
               const conflict = db.appointments.some(a => {
                 if (a.organization_id !== org.id || a.status === 'İptal') return false;
                 const aStart = new Date(a.starts_at);
@@ -527,7 +697,6 @@ const server = http.createServer(async (req, res) => {
         const org = db.organizations.find(o => o.booking_link === link);
         if (!org) return sendJson(400, { message: 'İşletme bulunamadı.' });
 
-        // Lisans kontrolü
         if (org.license_status === 'expired' || (org.plan === 'trial' && new Date(org.trial_expires_at) < new Date())) {
           return sendJson(400, { message: 'Bu işletmenin randevu alma lisansı şu anda aktif değil.' });
         }
@@ -538,7 +707,6 @@ const server = http.createServer(async (req, res) => {
         const startT = new Date(requested_at);
         const endT = new Date(startT.getTime() + svc.duration_minutes * 60000);
 
-        // Çakışma kontrolü (çift rezervasyon önleme)
         const conflict = db.appointments.some(a => {
           if (a.organization_id !== org.id || a.status === 'İptal') return false;
           const aStart = new Date(a.starts_at);
@@ -550,7 +718,6 @@ const server = http.createServer(async (req, res) => {
           return sendJson(409, { message: 'Seçtiğiniz saat az önce rezerve edildi veya çakışıyor. Lütfen başka bir saat seçin.' });
         }
 
-        // Müşteri tekilleştirme
         let cust = db.customers.find(c => c.organization_id === org.id && c.phone === phone.trim());
         if (!cust) {
           cust = {
@@ -585,7 +752,14 @@ const server = http.createServer(async (req, res) => {
         };
         db.appointments.push(newAppt);
 
-        // WhatsApp Kuyruğuna Bildirim Ekle
+        // Yöneticiye anlık bildirim
+        db.notifyAdmin(
+          'booking',
+          'Yeni Randevu Talebi',
+          `${customer.trim()} -> ${org.name} için "${svc.name}" randevusu talep etti (${bookingCode}).`,
+          { orgId: org.id, code: bookingCode }
+        );
+
         if (org.auto_whatsapp_reminder) {
           db.whatsapp_logs.push({
             id: 'wal-' + crypto.randomUUID().slice(0, 8),
@@ -640,6 +814,15 @@ const server = http.createServer(async (req, res) => {
           created_at: new Date().toISOString()
         };
         db.reviews.unshift(newRev);
+
+        // Yöneticiye anlık bildirim
+        db.notifyAdmin(
+          'review',
+          'Yeni Değerlendirme',
+          `${reviewer} -> ${org.name} için ${numRating} yıldızlı değerlendirme bıraktı.`,
+          { orgId: org.id, rating: numRating }
+        );
+
         return sendJson(200, { success: true, message: 'Değerlendirmeniz kaydedildi.' });
       }
 
@@ -655,7 +838,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ----------------------------------------------------
-    // REST TABLO İŞLEMLERİ (/rest/v1/...)
+    // REST TABLO İŞLEMLERİ
     // ----------------------------------------------------
     if (pathname.startsWith('/rest/v1/')) {
       const table = pathname.replace('/rest/v1/', '').split('?')[0];
@@ -680,6 +863,16 @@ const server = http.createServer(async (req, res) => {
             phone: body.phone || '',
             email: user.email,
             address: body.address || '',
+            city: body.city || 'İstanbul',
+            district: body.district || 'Kadıköy',
+            category: body.category || 'Güzellik & Bakım',
+            description: body.description || '',
+            logo_url: body.logo_url || 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=300&q=80',
+            cover_url: body.cover_url || 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1200&q=80',
+            instagram: body.instagram || '',
+            website: body.website || '',
+            features: body.features || ['Randevulu Çalışma', 'Kredi Kartı'],
+            gallery: body.gallery || [],
             timezone: 'Europe/Istanbul',
             plan: 'trial',
             license_status: 'active',
@@ -689,7 +882,6 @@ const server = http.createServer(async (req, res) => {
             created_at: new Date().toISOString()
           };
           db.organizations.push(newOrg);
-          // 7 gün için varsayılan çalışma saatleri ekle
           for (let i = 0; i < 7; i++) {
             db.business_hours.push({
               id: 'bh-' + crypto.randomUUID().slice(0, 6),
@@ -842,7 +1034,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ----------------------------------------------------
-    // API UÇ NOKTALARI (/api/...)
+    // API UÇ NOKTALARI
     // ----------------------------------------------------
     if (pathname === '/api/whatsapp/status') {
       const isConfigured = Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
@@ -931,7 +1123,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// Test modunda veya CLI'dan başlatma desteği
 if (process.env.NODE_ENV !== 'test-import') {
   server.listen(PORT, () => {
     console.log(`[Smart Planner] Sunucu çalışıyor: http://localhost:${PORT}`);

@@ -1,104 +1,124 @@
 /* ==========================================================================
-   SMART PLANNER - SAAS DESIGN SYSTEM
-   Temalar: Aydınlık (Emerald), Karanlık (Dark Slate), Doğa (Forest Nature)
+   SMART PLANNER - APPLE HIG DESIGN SYSTEM
+   Temalar: Apple Aydınlık (Cupertino), Apple Karanlık (Space Black), Apple Titanium
    ========================================================================== */
 
 :root {
-  --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-system: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Manrope', sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'DM Sans', sans-serif;
 
-  /* Tema 1: Aydınlık (Light Modern) */
-  --bg-app: #f4f7f4;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f8faf9;
-  --bg-inset: #eef4f0;
-  --border-subtle: #e2ece5;
-  --border-focus: #10b981;
-  --text-main: #132a21;
-  --text-muted: #526b60;
-  --text-faint: #81988e;
-  --primary: #059669;
-  --primary-hover: #047857;
-  --primary-light: #ecfdf5;
+  /* Tema 1: Apple Aydınlık (Cupertino Light) */
+  --bg-app: #f5f5f7;
+  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-card: #ffffff;
+  --bg-subtle: #fbfbfd;
+  --bg-inset: #ebebf0;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-focus: #0071e3;
+  --text-main: #1d1d1f;
+  --text-muted: #6e6e73;
+  --text-faint: #86868b;
+  
+  --primary: #0071e3;
+  --primary-hover: #0077ed;
+  --primary-light: #e8f2fe;
   --primary-contrast: #ffffff;
-  --accent: #10b981;
-  --danger: #dc2626;
-  --danger-light: #fef2f2;
-  --warning: #d97706;
-  --warning-light: #fffbeb;
-  --info: #2563eb;
-  --info-light: #eff6ff;
-  --success: #059669;
-  --success-light: #ecfdf5;
-  --shadow-sm: 0 1px 3px rgba(19, 42, 33, 0.05);
-  --shadow-md: 0 4px 14px rgba(19, 42, 33, 0.08);
-  --shadow-lg: 0 12px 36px rgba(19, 42, 33, 0.12);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  
+  --accent-emerald: #34c759;
+  --accent-emerald-light: #eafaf1;
+  
+  --danger: #ff3b30;
+  --danger-light: #ffebe9;
+  --warning: #ff9500;
+  --warning-light: #fff5e5;
+  --info: #0071e3;
+  --info-light: #e8f2fe;
+  --success: #34c759;
+  --success-light: #eafaf1;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
   --radius-full: 9999px;
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s ease;
+  --transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
-  --bg-app: #0c121e;
-  --bg-surface: #141e30;
-  --bg-subtle: #19263c;
-  --bg-inset: #0e1624;
-  --border-subtle: #24354f;
-  --border-focus: #34d399;
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
-  --text-faint: #64748b;
-  --primary: #10b981;
-  --primary-hover: #34d399;
-  --primary-light: #064e3b;
-  --primary-contrast: #061912;
-  --accent: #34d399;
-  --danger: #ef4444;
-  --danger-light: #451a1a;
-  --warning: #f59e0b;
-  --warning-light: #452b0f;
-  --info: #38bdf8;
-  --info-light: #0c354e;
-  --success: #10b981;
-  --success-light: #064e3b;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.6);
+  /* Tema 2: Apple Karanlık (OLED Space Black) */
+  --bg-app: #000000;
+  --bg-surface: rgba(28, 28, 30, 0.85);
+  --bg-card: #1c1c1e;
+  --bg-subtle: #2c2c2e;
+  --bg-inset: #161618;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-focus: #2997ff;
+  --text-main: #f5f5f7;
+  --text-muted: #a1a1a6;
+  --text-faint: #6e6e73;
+  
+  --primary: #2997ff;
+  --primary-hover: #40a9ff;
+  --primary-light: #0d2b45;
+  --primary-contrast: #ffffff;
+  
+  --accent-emerald: #30d158;
+  --accent-emerald-light: #0d381e;
+  
+  --danger: #ff453a;
+  --danger-light: #3d1414;
+  --warning: #ff9f0a;
+  --warning-light: #3d280d;
+  --info: #2997ff;
+  --info-light: #0d2b45;
+  --success: #30d158;
+  --success-light: #0d381e;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
 }
 
-[data-theme="nature"] {
-  --bg-app: #081c15;
-  --bg-surface: #112d24;
-  --bg-subtle: #193d31;
-  --bg-inset: #0c241c;
-  --border-subtle: #254d40;
-  --border-focus: #52b788;
-  --text-main: #d8f3dc;
-  --text-muted: #95d5b2;
-  --text-faint: #74c69d;
-  --primary: #2d6a4f;
-  --primary-hover: #40916c;
-  --primary-light: #1b4332;
-  --primary-contrast: #d8f3dc;
-  --accent: #74c69d;
-  --danger: #e63946;
-  --danger-light: #3d0c11;
-  --warning: #e9c46a;
-  --warning-light: #3b3211;
-  --info: #48cae4;
-  --info-light: #0a313b;
-  --success: #52b788;
-  --success-light: #1b4332;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.65);
+[data-theme="titanium"] {
+  /* Tema 3: Apple Titanium (M4 Brushed Slate) */
+  --bg-app: #0d1117;
+  --bg-surface: rgba(22, 31, 46, 0.82);
+  --bg-card: #161f2e;
+  --bg-subtle: #1c2738;
+  --bg-inset: #090d13;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-focus: #38bdf8;
+  --text-main: #f0f6fc;
+  --text-muted: #8b949e;
+  --text-faint: #586069;
+  
+  --primary: #38bdf8;
+  --primary-hover: #0ea5e9;
+  --primary-light: #0c2d48;
+  --primary-contrast: #0b1320;
+  
+  --accent-emerald: #34d399;
+  --accent-emerald-light: #064e3b;
+  
+  --danger: #f87171;
+  --danger-light: #451a1a;
+  --warning: #fbbf24;
+  --warning-light: #45320c;
+  --info: #38bdf8;
+  --info-light: #0c2d48;
+  --success: #34d399;
+  --success-light: #064e3b;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.8);
 }
 
 /* ==========================================================================
-   GENEL VE RESET
+   RESET VE TEMEL TİPOGRAFİ
    ========================================================================== */
 
 *, *::before, *::after {
@@ -116,9 +136,10 @@ body {
   background-color: var(--bg-app);
   color: var(--text-main);
   font-family: var(--font-body);
-  line-height: 1.6;
+  line-height: 1.5;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
@@ -126,10 +147,12 @@ a {
   color: var(--primary);
   text-decoration: none;
   font-weight: 600;
+  transition: color var(--transition-fast);
 }
 
 a:hover {
-  text-decoration: underline;
+  text-decoration: none;
+  opacity: 0.85;
 }
 
 button, input, select, textarea {
@@ -139,7 +162,7 @@ button, input, select, textarea {
 }
 
 /* ==========================================================================
-   ÜST BAR VE NAVİGASYON
+   APPLE TARZI ÜST BAR (FROSTED GLASS NAVIGATION)
    ========================================================================== */
 
 .app-header {
@@ -147,46 +170,48 @@ button, input, select, textarea {
   top: 0;
   z-index: 50;
   background-color: var(--bg-surface);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 12px 24px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(8px);
+  transition: background-color var(--transition-normal), border-color var(--transition-normal);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  cursor: pointer;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .brand-icon {
-  width: 38px;
-  height: 38px;
-  background: linear-gradient(135deg, var(--primary), var(--accent));
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #0071e3, #34c759);
   border-radius: 10px;
   display: grid;
   place-items: center;
   color: white;
   font-weight: 800;
-  font-size: 19px;
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+  font-size: 18px;
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
 }
 
 .brand-name {
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-family: var(--font-system);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
   color: var(--text-main);
 }
 
 .brand-name span {
   color: var(--primary);
+  font-weight: 800;
 }
 
 .header-actions {
@@ -195,243 +220,96 @@ button, input, select, textarea {
   gap: 12px;
 }
 
-/* Tema Seçici */
+/* Tema Seçici (Apple Segmented Style) */
 .theme-select {
-  background: var(--bg-subtle);
+  background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  font-size: 13px;
+  border-radius: var(--radius-full);
+  padding: 6px 14px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-main);
   cursor: pointer;
+  outline: none;
+  transition: all var(--transition-fast);
+}
+
+.theme-select:hover {
+  background: var(--bg-subtle);
+}
+
+/* Bildirim Zili ve Rozet */
+.notif-bell-btn {
+  position: relative;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.notif-bell-btn:hover {
+  background: var(--bg-subtle);
+  transform: scale(1.05);
+}
+
+.notif-badge-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: var(--danger);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(255, 59, 48, 0.4);
 }
 
 /* ==========================================================================
-   DÜZEN VE KAPSAYICILAR
+   KARTLAR VE YÜZEYLER
    ========================================================================== */
 
 .container {
-  max-width: 1280px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 24px 20px;
 }
 
-/* Giriş / Karşılama Ekranı Düzeni */
-.landing-shell {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 50px;
-  align-items: center;
-  min-height: calc(85vh - 70px);
-  padding: 20px 0;
-}
-
-.hero-content h1 {
-  font-family: var(--font-heading);
-  font-size: clamp(34px, 4.5vw, 52px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -1.5px;
-  color: var(--text-main);
-  margin-bottom: 20px;
-}
-
-.hero-content h1 span {
-  background: linear-gradient(135deg, var(--primary), var(--accent));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-content p {
-  font-size: 16px;
-  color: var(--text-muted);
-  max-width: 480px;
-  line-height: 1.7;
-  margin-bottom: 28px;
-}
-
-.hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  padding: 6px 14px;
-  border-radius: var(--radius-full);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  box-shadow: var(--shadow-sm);
-}
-
-.hero-badge span {
-  color: var(--primary);
-}
-
-/* Kartlar */
 .card {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 32px;
+  padding: 30px;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.card:hover {
   box-shadow: var(--shadow-md);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-/* Seçenek Butonları */
-.choice-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 18px 20px;
-  margin-bottom: 14px;
-  text-align: left;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.choice-btn:hover {
-  background: var(--bg-inset);
-  border-color: var(--primary);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-}
-
-.choice-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-sm);
-  background: var(--primary-light);
-  color: var(--primary);
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  flex-shrink: 0;
-}
-
-.choice-text strong {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.choice-text small {
-  display: block;
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.choice-arrow {
-  margin-left: auto;
-  font-size: 18px;
-  color: var(--text-faint);
-  transition: transform var(--transition-fast);
-}
-
-.choice-btn:hover .choice-arrow {
-  transform: translateX(4px);
-  color: var(--primary);
-}
-
-/* Sekmeler (Tabs) */
-.tab-group {
-  display: flex;
-  background: var(--bg-inset);
-  padding: 5px;
-  border-radius: var(--radius-md);
-  gap: 6px;
-  margin: 20px 0;
-  overflow-x: auto;
-}
-
-.tab-btn {
-  flex: 1;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.tab-btn.active {
-  background: var(--bg-surface);
-  color: var(--primary);
-  box-shadow: var(--shadow-sm);
-  font-weight: 700;
-}
-
-/* ==========================================================================
-   FORMLAR VE GİRİŞ ALANLARI
-   ========================================================================== */
-
-.form-group {
-  margin-bottom: 18px;
-}
-
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 7px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  color: var(--text-main);
-  outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-input:focus, select:focus, textarea:focus {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-}
-
-input::placeholder, textarea::placeholder {
-  color: var(--text-faint);
-}
-
-/* Butonlar */
+/* Apple Tarzı Butonlar */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  font-size: 14px;
+  padding: 11px 20px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-system);
+  font-weight: 600;
+  font-size: 13.5px;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
   transition: all var(--transition-fast);
 }
 
@@ -442,24 +320,25 @@ input::placeholder, textarea::placeholder {
 
 .btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
 }
 
 .btn-secondary {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
   color: var(--text-main);
+  border-color: var(--border-subtle);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--bg-inset);
-  border-color: var(--text-faint);
+  background: var(--bg-subtle);
+  border-color: var(--border-focus);
 }
 
 .btn-danger {
   background: var(--danger-light);
   color: var(--danger);
-  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-color: rgba(255, 59, 48, 0.2);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -471,19 +350,299 @@ input::placeholder, textarea::placeholder {
   width: 100%;
 }
 
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 12px;
+  border-radius: var(--radius-full);
 }
 
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 12px;
-  border-radius: 6px;
+/* Formlar ve Girdiler */
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-main);
+  outline: none;
+  font-size: 14px;
+  transition: all var(--transition-fast);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+}
+
+/* Sekmeler (Apple Segmented Bar) */
+.tab-group {
+  display: inline-flex;
+  background: var(--bg-inset);
+  padding: 4px;
+  border-radius: var(--radius-full);
+  gap: 4px;
+  margin: 16px 0;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.tab-btn {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.tab-btn.active {
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+  font-weight: 700;
 }
 
 /* ==========================================================================
-   PORTAL DÜZENİ VE YAN PANEL (SIDEBAR)
+   KEŞFET / PAZAR YERİ (DIRECTORY & EXPLORE)
+   ========================================================================== */
+
+.explore-header {
+  text-align: center;
+  padding: 30px 0 20px;
+}
+
+.explore-header h1 {
+  font-family: var(--font-system);
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 10px;
+}
+
+.explore-search-bar {
+  max-width: 680px;
+  margin: 0 auto 24px;
+  display: flex;
+  gap: 10px;
+  background: var(--bg-card);
+  padding: 6px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+.explore-search-bar input {
+  border: none;
+  padding: 10px 18px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.explore-categories {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.category-pill {
+  padding: 7px 16px;
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.category-pill:hover, .category-pill.active {
+  background: var(--text-main);
+  color: var(--bg-app);
+  border-color: var(--text-main);
+}
+
+/* İşletme Kartları Grid */
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.directory-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: all var(--transition-fast);
+}
+
+.directory-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.directory-cover {
+  height: 160px;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-inset);
+}
+
+.directory-logo-badge {
+  position: absolute;
+  bottom: -22px;
+  left: 20px;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  border: 3px solid var(--bg-card);
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.directory-body {
+  padding: 30px 20px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.directory-body h3 {
+  font-family: var(--font-system);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.directory-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.directory-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ff9500;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.directory-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 16px;
+}
+
+.tag-badge {
+  background: var(--bg-inset);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.directory-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   CANLI YÖNETİCİ BİLDİRİMLERİ (LIVE NOTIFICATIONS FEED)
+   ========================================================================== */
+
+.notif-feed-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+}
+
+.notif-item.unread {
+  border-left: 4px solid var(--primary);
+  background: var(--primary-light);
+}
+
+.notif-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.notif-icon-signup { background: #eafaf1; color: #34c759; }
+.notif-icon-login { background: #e8f2fe; color: #0071e3; }
+.notif-icon-booking { background: #fff5e5; color: #ff9500; }
+.notif-icon-review { background: #fdf2f8; color: #ec4899; }
+
+/* ==========================================================================
+   İŞLETME PROFİLİ & SAYFA DÜZENLEME
+   ========================================================================== */
+
+.profile-editor-shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.image-preview-box {
+  height: 140px;
+  border-radius: var(--radius-md);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--border-subtle);
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   PORTAL DÜZENİ VE SIDEBAR
    ========================================================================== */
 
 .portal-layout {
@@ -494,12 +653,12 @@ input::placeholder, textarea::placeholder {
 }
 
 .sidebar {
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 20px;
   position: sticky;
-  top: 80px;
+  top: 75px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -510,7 +669,7 @@ input::placeholder, textarea::placeholder {
 }
 
 .sidebar-org h2 {
-  font-family: var(--font-heading);
+  font-family: var(--font-system);
   font-size: 16px;
   font-weight: 800;
   color: var(--text-main);
@@ -530,25 +689,14 @@ input::placeholder, textarea::placeholder {
   margin-top: 6px;
 }
 
-.license-pill.trial {
-  background: var(--warning-light);
-  color: var(--warning);
-}
-
-.license-pill.basic {
-  background: var(--info-light);
-  color: var(--info);
-}
-
-.license-pill.premium {
-  background: var(--success-light);
-  color: var(--success);
-}
+.license-pill.trial { background: var(--warning-light); color: var(--warning); }
+.license-pill.basic { background: var(--info-light); color: var(--info); }
+.license-pill.premium { background: var(--success-light); color: var(--success); }
 
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .nav-item {
@@ -556,10 +704,10 @@ input::placeholder, textarea::placeholder {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -569,7 +717,7 @@ input::placeholder, textarea::placeholder {
 }
 
 .nav-item:hover {
-  background: var(--bg-subtle);
+  background: var(--bg-inset);
   color: var(--text-main);
 }
 
@@ -581,18 +729,66 @@ input::placeholder, textarea::placeholder {
 
 .nav-item .badge {
   margin-left: auto;
-  background: var(--primary);
+  background: var(--danger);
   color: white;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10.5px;
+  font-weight: 800;
   padding: 2px 7px;
   border-radius: var(--radius-full);
 }
 
 /* ==========================================================================
-   GOOGLE CALENDAR BENZERİ TAKVİM GÖRÜNÜMÜ
+   STATİK GRİDLER VE METRİKLER
    ========================================================================== */
 
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card strong {
+  display: block;
+  font-family: var(--font-system);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.stat-card span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.badge-bekliyor { background: var(--warning-light); color: var(--warning); }
+.badge-onaylandı { background: var(--success-light); color: var(--success); }
+.badge-geldi { background: var(--info-light); color: var(--info); }
+.badge-tamamlandı { background: var(--success-light); color: var(--success); }
+.badge-gelmedi { background: var(--danger-light); color: var(--danger); }
+.badge-iptal { background: var(--bg-inset); color: var(--text-faint); }
+
+/* Takvim */
 .calendar-header {
   display: flex;
   flex-wrap: wrap;
@@ -609,42 +805,41 @@ input::placeholder, textarea::placeholder {
 }
 
 .calendar-nav h2 {
-  font-family: var(--font-heading);
-  font-size: 20px;
+  font-family: var(--font-system);
+  font-size: 19px;
   font-weight: 800;
-  min-width: 180px;
+  min-width: 170px;
 }
 
 .calendar-view-modes {
   display: flex;
   background: var(--bg-inset);
   padding: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
 }
 
 .calendar-view-btn {
   border: 0;
   background: transparent;
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
 }
 
 .calendar-view-btn.active {
-  background: var(--bg-surface);
-  color: var(--primary);
+  background: var(--bg-card);
+  color: var(--text-main);
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 
-/* Takvim Izgarası (Grid) */
 .calendar-grid {
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
@@ -657,14 +852,14 @@ input::placeholder, textarea::placeholder {
   text-align: center;
   padding: 10px 0;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
 .calendar-grid-body {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-auto-rows: minmax(105px, auto);
+  grid-auto-rows: minmax(100px, auto);
 }
 
 .calendar-day-cell {
@@ -681,7 +876,7 @@ input::placeholder, textarea::placeholder {
 
 .calendar-day-cell.other-month {
   background: var(--bg-inset);
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
 .calendar-day-cell.today {
@@ -690,7 +885,7 @@ input::placeholder, textarea::placeholder {
 
 .day-number {
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
   display: inline-block;
   width: 24px;
   height: 24px;
@@ -708,7 +903,7 @@ input::placeholder, textarea::placeholder {
 .calendar-event {
   background: var(--bg-subtle);
   border-left: 3px solid var(--primary);
-  padding: 4px 6px;
+  padding: 3px 6px;
   border-radius: 4px;
   font-size: 11px;
   margin-bottom: 4px;
@@ -717,11 +912,6 @@ input::placeholder, textarea::placeholder {
   white-space: nowrap;
   text-overflow: ellipsis;
   box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-  transition: transform var(--transition-fast);
-}
-
-.calendar-event:hover {
-  transform: translateX(2px);
 }
 
 .calendar-event.status-bekliyor { border-left-color: var(--warning); background: var(--warning-light); color: var(--warning); }
@@ -730,127 +920,13 @@ input::placeholder, textarea::placeholder {
 .calendar-event.status-gelmedi { border-left-color: var(--danger); background: var(--danger-light); color: var(--danger); }
 .calendar-event.status-iptal { border-left-color: var(--text-faint); background: var(--bg-inset); color: var(--text-faint); text-decoration: line-through; }
 
-/* Günlük / Haftalık Görünüm Zaman Çizelgesi */
-.time-slot-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.time-slot-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  padding: 14px 18px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-
-.time-badge {
-  font-family: var(--font-heading);
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--primary);
-  min-width: 60px;
-}
-
-/* ==========================================================================
-   DURUM VE ROZETLER (STATUS BADGES)
-   ========================================================================== */
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.badge-bekliyor { background: var(--warning-light); color: var(--warning); }
-.badge-onaylandı { background: var(--success-light); color: var(--success); }
-.badge-geldi { background: var(--info-light); color: var(--info); }
-.badge-tamamlandı { background: var(--success-light); color: var(--success); }
-.badge-gelmedi { background: var(--danger-light); color: var(--danger); }
-.badge-iptal { background: var(--bg-inset); color: var(--text-faint); }
-
-/* ==========================================================================
-   GRAFİKLER VE İSTATİSTİKLER
-   ========================================================================== */
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-}
-
-.stat-card strong {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--text-main);
-  line-height: 1.2;
-}
-
-.stat-card span {
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.progress-bar-container {
-  height: 8px;
-  background: var(--bg-inset);
-  border-radius: var(--radius-full);
-  overflow: hidden;
-  margin: 10px 0;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--accent));
-  border-radius: var(--radius-full);
-  transition: width 0.4s ease;
-}
-
-/* Kilitli Alan (Temel Paket Yükseltme Uyarısı) */
-.locked-feature-box {
-  background: var(--bg-subtle);
-  border: 2px dashed var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 30px;
-  text-align: center;
-  margin-top: 20px;
-}
-
-.locked-feature-box .lock-icon {
-  font-size: 32px;
-  margin-bottom: 10px;
-  display: block;
-}
-
-/* ==========================================================================
-   MODAL VE DİYALOGLAR
-   ========================================================================== */
-
+/* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -859,12 +935,12 @@ input::placeholder, textarea::placeholder {
 }
 
 .modal-card {
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: 28px;
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--shadow-lg);
@@ -878,16 +954,15 @@ input::placeholder, textarea::placeholder {
 }
 
 .modal-close {
-  background: transparent;
+  background: var(--bg-inset);
   border: 0;
-  font-size: 20px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
   cursor: pointer;
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
-
-/* ==========================================================================
-   BİLDİRİM VE TOAST MESAJLARI
-   ========================================================================== */
 
 .toast-container {
   position: fixed;
@@ -901,54 +976,29 @@ input::placeholder, textarea::placeholder {
 }
 
 .toast {
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--primary);
   padding: 14px 18px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   font-size: 13.5px;
   color: var(--text-main);
   animation: slideIn 0.25s ease;
 }
 
-.toast.toast-error {
-  border-left-color: var(--danger);
-}
-
-.toast.toast-warning {
-  border-left-color: var(--warning);
-}
+.toast.toast-error { border-left-color: var(--danger); }
+.toast.toast-warning { border-left-color: var(--warning); }
+.toast.toast-success { border-left-color: var(--success); }
 
 @keyframes slideIn {
-  from { transform: translateY(10px); opacity: 0; }
+  from { transform: translateY(12px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* ==========================================================================
-   DUYARLI (RESPONSIVE) TASARIM
-   ========================================================================== */
-
 @media (max-width: 860px) {
-  .landing-shell {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-  
-  .portal-layout {
+  .landing-shell, .portal-layout, .profile-editor-shell {
     grid-template-columns: 1fr;
   }
-
-  .sidebar {
-    position: static;
-  }
-
-  .calendar-grid-header, .calendar-grid-body {
-    font-size: 12px;
-  }
-
-  .calendar-day-cell {
-    min-height: 80px;
-    padding: 4px;
-  }
+  .sidebar { position: static; }
 }
