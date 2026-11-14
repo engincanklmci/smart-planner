@@ -1075,45 +1075,6 @@ async function renderBusinessOverview(box, org) {
   });
 }
 
-  box.querySelectorAll('.btn-action-approve').forEach(btn => {
-    btn.onclick = async () => {
-      const id = btn.getAttribute('data-id');
-      const note = box.querySelector(`#note-${id}`).value.trim();
-      btn.disabled = true;
-      try {
-        await api(`/rest/v1/appointments?id=eq.${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status: 'Onaylandı', decision_note: note })
-        });
-        toast('Randevu onaylandı.', 'success');
-        await renderBusinessOverview(box, org);
-      } catch (e) {
-        toast(e.message, 'error');
-        btn.disabled = false;
-      }
-    };
-  });
-
-  box.querySelectorAll('.btn-action-reject').forEach(btn => {
-    btn.onclick = async () => {
-      const id = btn.getAttribute('data-id');
-      const note = box.querySelector(`#note-${id}`).value.trim();
-      btn.disabled = true;
-      try {
-        await api(`/rest/v1/appointments?id=eq.${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status: 'İptal', decision_note: note })
-        });
-        toast('Randevu reddedildi.', 'info');
-        await renderBusinessOverview(box, org);
-      } catch (e) {
-        toast(e.message, 'error');
-        btn.disabled = false;
-      }
-    };
-  });
-}
-
 function renderQRCode(targetEl, text) {
   const encoded = encodeURIComponent(text);
   targetEl.innerHTML = `
