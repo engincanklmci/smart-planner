@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "name": "smartplanner",
   "builds": [
     { "src": "api/**/*.js", "use": "@vercel/node" },
     { "src": "index.html", "use": "@vercel/static" },
@@ -14,11 +13,5 @@
     { "src": "/sw.js", "dest": "/sw.js", "headers": { "cache-control": "no-cache" } },
     { "src": "/manifest.webmanifest", "dest": "/manifest.webmanifest" },
     { "src": "/(.*)", "dest": "/$1" }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/whatsapp-reminders",
-      "schedule": "0 * * * *"
-    }
   ]
 }
