@@ -322,53 +322,61 @@ function renderLanding(container) {
 
   shell.innerHTML = `
     <div class="hero-content">
-      <div class="hero-badge" style="background:var(--bg-card); border-color:var(--border-subtle); color:var(--primary);">
+      <div class="hero-pill">
         <span>✦</span> ÇOK İŞLETMELİ BULUT PLATFORMU
       </div>
-      <h1>Planlarınız güvende,<br><span>gününüz kontrol altında.</span></h1>
-      <p>Kuaför, güzellik salonu, klinik, danışmanlık ve servis işletmelerinin randevularını, müşteri ilişkilerini ve WhatsApp bildirimlerini yönetebileceği modern SaaS platformu.</p>
+      <h1 class="hero-title">Randevularınızı zahmetsizce yönetin,<br><span>işinize odaklanın.</span></h1>
+      <p class="hero-desc">Kuaför, güzellik salonu, klinik, danışmanlık ve servis işletmelerinin randevularını, müşteri ilişkilerini ve WhatsApp bildirimlerini yönetebileceği modern randevu yönetim platformu.</p>
       
-      <div class="hero-badges">
-        <div class="hero-badge">15 Günlük Deneme</div>
-        <div class="hero-badge">Apple Standartlarında Tasarım</div>
-        <div class="hero-badge">WhatsApp Entegrasyonu</div>
+      <div class="hero-feature-tags">
+        <div class="feature-tag">${svgIcon('check', 14)} 15 Günlük Ücretsiz Deneme</div>
+        <div class="feature-tag">${svgIcon('check', 14)} Hızlı Online Rezervasyon</div>
+        <div class="feature-tag">${svgIcon('check', 14)} WhatsApp Bildirimleri</div>
+        <div class="feature-tag">${svgIcon('check', 14)} Tam Veri Güvenliği & İzolasyon</div>
       </div>
     </div>
 
-    <div class="card" style="box-shadow: var(--shadow-lg);">
-      <h2 style="font-family: var(--font-system); font-size: 24px; font-weight: 800; margin-bottom: 8px;">Hoş Geldiniz</h2>
-      <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 14px;">Giriş yapmak veya randevu almak istediğiniz alanı seçin:</p>
+    <div class="card" style="box-shadow: var(--shadow-md);">
+      <h2 style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; margin-bottom: 6px;">Hoş Geldiniz</h2>
+      <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 13.5px;">Giriş yapmak veya randevu almak istediğiniz alanı seçin:</p>
 
-      <button type="button" class="choice-btn" id="btn-choice-business">
-        <div class="choice-icon" style="background:var(--primary-light); color:var(--primary);">${svgIcon('building', 22)}</div>
-        <div class="choice-text">
-          <strong>İşletme Girişi / Kayıt</strong>
-          <small>Randevularınızı, müşterilerinizi ve vitrin profilinizi yönetin</small>
-        </div>
-        <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
-      </button>
+      <div class="choice-container">
+        <button type="button" class="choice-btn primary-choice" id="btn-choice-explore">
+          <div class="choice-icon">${svgIcon('search', 22)}</div>
+          <div class="choice-text">
+            <strong>Randevu Almak İstiyorum</strong>
+            <small>Kayıtlı işletmeleri keşfedin, müsait saatleri görüp randevu alın</small>
+          </div>
+          <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
+        </button>
 
-      <button type="button" class="choice-btn" id="btn-choice-manager">
-        <div class="choice-icon" style="background:var(--success-light); color:var(--success);">${svgIcon('lock', 22)}</div>
-        <div class="choice-text">
-          <strong>Yönetici Girişi</strong>
-          <small>Sistem yöneticisi paneli, lisans anahtarları ve canlı bildirimler</small>
-        </div>
-        <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
-      </button>
+        <button type="button" class="choice-btn" id="btn-choice-business">
+          <div class="choice-icon" style="background:var(--primary-light); color:var(--primary);">${svgIcon('building', 22)}</div>
+          <div class="choice-text">
+            <strong>İşletme Girişi / Kayıt</strong>
+            <small>Randevularınızı, müşterilerinizi ve vitrin profilinizi yönetin</small>
+          </div>
+          <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
+        </button>
 
-      <button type="button" class="choice-btn" id="btn-choice-explore" style="border: 2px solid var(--primary); background: var(--bg-card);">
-        <div class="choice-icon" style="background:var(--primary); color:white;">${svgIcon('search', 22)}</div>
-        <div class="choice-text">
-          <strong style="color:var(--primary);">Randevu Almak İstiyorum (İşletmeleri Keşfet)</strong>
-          <small>Kayıtlı işletmeleri inceleyin, fotoğraflara ve değerlendirmelere bakın</small>
-        </div>
-        <div class="choice-arrow" style="color:var(--primary);">${svgIcon('arrowRight', 18)}</div>
-      </button>
+        <button type="button" class="choice-btn" id="btn-choice-manager">
+          <div class="choice-icon" style="background:var(--bg-subtle); color:var(--text-muted);">${svgIcon('lock', 22)}</div>
+          <div class="choice-text">
+            <strong>Yönetici Girişi</strong>
+            <small>Sistem yöneticisi paneli, lisans anahtarları ve canlı bildirimler</small>
+          </div>
+          <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
+        </button>
+      </div>
     </div>
   `;
 
   container.appendChild(shell);
+
+  shell.querySelector('#btn-choice-explore').onclick = () => {
+    state.activeView = 'explore';
+    render();
+  };
 
   shell.querySelector('#btn-choice-business').onclick = () => {
     state.role = 'business';
@@ -381,11 +389,6 @@ function renderLanding(container) {
     state.role = 'manager';
     state.activeView = 'auth';
     state.authMode = 'signin';
-    render();
-  };
-
-  shell.querySelector('#btn-choice-explore').onclick = () => {
-    state.activeView = 'explore';
     render();
   };
 }
@@ -552,13 +555,13 @@ function renderAuth(container) {
   const isManager = state.role === 'manager';
 
   card.innerHTML = `
-    <button type="button" class="btn btn-secondary btn-sm" id="btn-auth-back" style="margin-bottom: 20px;">${svgIcon('arrowLeft', 14)} Geri dön</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btn-auth-back" style="margin-bottom: 20px;">${svgIcon('arrowLeft', 14)} Geri dön</button>
     
     <div style="margin-bottom: 20px;">
-      <span class="hero-badge" style="margin-bottom: 8px; background:${isManager ? 'var(--success-light)' : 'var(--primary-light)'}; color:${isManager ? 'var(--success)' : 'var(--primary)'};">
+      <span class="hero-pill" style="margin-bottom: 8px; ${isManager ? 'background:var(--success-light); color:var(--success); border-color:transparent;' : ''}">
         ${isManager ? 'SİSTEM YÖNETİCİSİ GİRİŞİ' : 'İŞLETME PORTALI'}
       </span>
-      <h2 style="font-family: var(--font-system); font-size: 24px; font-weight: 800;" id="auth-title">
+      <h2 style="font-family: var(--font-heading); font-size: 24px; font-weight: 800; letter-spacing:-0.5px;" id="auth-title">
         ${state.authMode === 'signup' ? '15 Günlük Denemenizi Başlatın' : (state.authMode === 'forgot' ? 'Şifre Sıfırlama' : 'Giriş Yapın')}
       </h2>
       <p style="color: var(--text-muted); font-size: 13.5px; margin-top: 4px;">
@@ -2018,11 +2021,15 @@ async function renderBookingPage(container) {
     const firmDesc = services[0].description_firm || '';
 
     card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-to-explore">${svgIcon('arrowLeft', 14)} Keşfete Dön</button>
+        <span class="hero-pill" style="font-size:11px;">ONLİNE RANDEVU</span>
+      </div>
+
       <div style="text-align:center; margin-bottom:20px;">
-        <span class="hero-badge" style="margin-bottom:8px;">ONLINE RANDEVU MERKEZİ</span>
-        <h1 style="font-family:var(--font-system); font-size:26px; font-weight:800;">${firmName}</h1>
+        <h1 style="font-family:var(--font-heading); font-size:24px; font-weight:800; letter-spacing:-0.5px;">${firmName}</h1>
         ${firmDesc ? `<p style="color:var(--text-muted); font-size:13px; margin:4px 0;">${firmDesc}</p>` : ''}
-        ${firmAddress ? `<p style="color:var(--text-faint); font-size:12px;">📍 ${firmAddress}</p>` : ''}
+        ${firmAddress ? `<p style="color:var(--text-faint); font-size:12px; margin-top:2px;">📍 ${firmAddress}</p>` : ''}
       </div>
 
       <div class="tab-group" style="width:100%;">
@@ -2115,6 +2122,14 @@ async function renderBookingPage(container) {
     `;
 
     container.appendChild(card);
+
+    const backBtn = card.querySelector('#btn-back-to-explore');
+    if (backBtn) {
+      backBtn.onclick = () => {
+        state.activeView = 'explore';
+        render();
+      };
+    }
 
     const tabBook = card.querySelector('#tab-cust-book');
     const tabStatus = card.querySelector('#tab-cust-status');

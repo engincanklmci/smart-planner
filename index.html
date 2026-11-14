@@ -3,28 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Smart Planner | Çok İşletmeli Randevu ve Otomasyon Sistemi</title>
-  <meta name="description" content="İşletmeler için yeni nesil akıllı randevu planlama, pazar yeri keşfi ve müşteri otomasyon platformu.">
-  <meta name="theme-color" content="#0071e3">
+  <title>Smart Planner | İşletmeler İçin Akıllı Randevu Sistemi</title>
+  <meta name="description" content="Kuaför, klinik, danışmanlık ve servis işletmeleri için profesyonel randevu yönetim platformu.">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-  <!-- PWA ve İkonlar -->
+  <!-- PWA -->
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/favicon.svg">
 
+  <!-- Google Fonts: Inter + Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <!-- Üst Başlık (Header) -->
-  <header class="app-header">
+  <!-- Header -->
+  <header class="app-header" id="app-header">
     <a href="/" class="brand" id="brand-home" aria-label="Smart Planner Ana Sayfa">
       <div class="brand-icon">✓</div>
       <div class="brand-name">Smart<span>Planner</span></div>
     </a>
 
     <div class="header-actions">
-      <!-- Apple Tarzı 3 Tema Seçici -->
-      <label for="theme-selector" class="sr-only" style="display:none">Tema Seçin</label>
       <select id="theme-selector" class="theme-select" aria-label="Tema Seçimi">
         <option value="light">☀️ Apple Aydınlık</option>
         <option value="dark">🌙 Apple Karanlık</option>
@@ -32,23 +37,23 @@
       </select>
 
       <div id="user-nav-actions" style="display:none; align-items:center; gap:8px;">
-        <span id="user-badge" class="hero-badge" style="display:none;"></span>
-        <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Çıkış yap</button>
+        <span id="user-badge" class="user-badge" style="display:none;"></span>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">Çıkış</button>
       </div>
     </div>
   </header>
 
-  <!-- Ana İçerik Alanı (SPA) -->
-  <main id="app" class="container">
-    <div style="text-align:center; padding: 60px 0; color: var(--text-muted);">
+  <!-- SPA Root -->
+  <main id="app">
+    <div class="loading-screen">
+      <div class="loading-spinner"></div>
       <p>Smart Planner yükleniyor…</p>
     </div>
   </main>
 
-  <!-- Bildirim Toast Kapsayıcısı -->
+  <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- Ana Uygulama Modülü -->
   <script type="module" src="/app.js"></script>
 </body>
 </html>
