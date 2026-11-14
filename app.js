@@ -314,59 +314,38 @@ function render() {
 }
 
 // --------------------------------------------------------------------------
-// 1. LANDING VIEW
+// 1. LANDING VIEW (CALENDLY CLEAN STYLE)
 // --------------------------------------------------------------------------
 function renderLanding(container) {
   const shell = document.createElement('div');
   shell.className = 'landing-shell';
 
   shell.innerHTML = `
-    <div class="hero-content">
-      <div class="hero-pill">
-        <span>✦</span> ÇOK İŞLETMELİ BULUT PLATFORMU
-      </div>
-      <h1 class="hero-title">Randevularınızı zahmetsizce yönetin,<br><span>işinize odaklanın.</span></h1>
-      <p class="hero-desc">Kuaför, güzellik salonu, klinik, danışmanlık ve servis işletmelerinin randevularını, müşteri ilişkilerini ve WhatsApp bildirimlerini yönetebileceği modern randevu yönetim platformu.</p>
-      
-      <div class="hero-feature-tags">
-        <div class="feature-tag">${svgIcon('check', 14)} 15 Günlük Ücretsiz Deneme</div>
-        <div class="feature-tag">${svgIcon('check', 14)} Hızlı Online Rezervasyon</div>
-        <div class="feature-tag">${svgIcon('check', 14)} WhatsApp Bildirimleri</div>
-        <div class="feature-tag">${svgIcon('check', 14)} Tam Veri Güvenliği & İzolasyon</div>
-      </div>
+    <div class="landing-hero">
+      <h1>Randevularınızı kolayca planlayın,<br><span>işinizi büyütün.</span></h1>
+      <p>Kuaför, güzellik merkezi, klinik, danışmanlık ve servis işletmeleri için sade ve profesyonel randevu takvimi.</p>
     </div>
 
-    <div class="card" style="box-shadow: var(--shadow-md);">
-      <h2 style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; margin-bottom: 6px;">Hoş Geldiniz</h2>
-      <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 13.5px;">Giriş yapmak veya randevu almak istediğiniz alanı seçin:</p>
+    <div class="landing-cards">
+      <div class="landing-card" id="btn-choice-explore">
+        <div class="landing-card-icon" style="background:#eef5ff; color:#0060e6;">${svgIcon('search', 20)}</div>
+        <h3>Randevu Al</h3>
+        <p>Kayıtlı işletmeleri inceleyin, müsait saatleri görüp anında randevunuzu oluşturun.</p>
+        <span class="action-label">İşletmeleri Keşfet ›</span>
+      </div>
 
-      <div class="choice-container">
-        <button type="button" class="choice-btn primary-choice" id="btn-choice-explore">
-          <div class="choice-icon">${svgIcon('search', 22)}</div>
-          <div class="choice-text">
-            <strong>Randevu Almak İstiyorum</strong>
-            <small>Kayıtlı işletmeleri keşfedin, müsait saatleri görüp randevu alın</small>
-          </div>
-          <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
-        </button>
+      <div class="landing-card" id="btn-choice-business">
+        <div class="landing-card-icon" style="background:#ecfdf5; color:#10b981;">${svgIcon('building', 20)}</div>
+        <h3>İşletme Portalı</h3>
+        <p>Randevu takviminizi yönetin, gelen talepleri onaylayın ve müşteri listenizi takip edin.</p>
+        <span class="action-label" style="color:#10b981;">İşletme Girişi / Kayıt ›</span>
+      </div>
 
-        <button type="button" class="choice-btn" id="btn-choice-business">
-          <div class="choice-icon" style="background:var(--primary-light); color:var(--primary);">${svgIcon('building', 22)}</div>
-          <div class="choice-text">
-            <strong>İşletme Girişi / Kayıt</strong>
-            <small>Randevularınızı, müşterilerinizi ve vitrin profilinizi yönetin</small>
-          </div>
-          <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
-        </button>
-
-        <button type="button" class="choice-btn" id="btn-choice-manager">
-          <div class="choice-icon" style="background:var(--bg-subtle); color:var(--text-muted);">${svgIcon('lock', 22)}</div>
-          <div class="choice-text">
-            <strong>Yönetici Girişi</strong>
-            <small>Sistem yöneticisi paneli, lisans anahtarları ve canlı bildirimler</small>
-          </div>
-          <div class="choice-arrow">${svgIcon('arrowRight', 18)}</div>
-        </button>
+      <div class="landing-card" id="btn-choice-manager">
+        <div class="landing-card-icon" style="background:#f1f5f9; color:#475569;">${svgIcon('lock', 20)}</div>
+        <h3>Yönetici Girişi</h3>
+        <p>Sistem genelini denetleyin, işletme metriklerini ve lisans anahtarlarını kontrol edin.</p>
+        <span class="action-label" style="color:#475569;">Yönetici Girişi ›</span>
       </div>
     </div>
   `;
@@ -778,46 +757,50 @@ async function renderBusinessPortal(container) {
   layout.className = 'portal-layout';
 
   layout.innerHTML = `
-    <!-- Sidebar -->
+    <!-- Calendly Style Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-org">
-        <h2>${org.name}</h2>
-        <div>
-          <span class="license-pill ${org.plan}">
-            ${org.plan === 'trial' ? `Deneme (${remainingDays} gün)` : (org.plan === 'basic' ? 'Temel Paket' : 'Gelişmiş Paket')}
-          </span>
+        <div class="sidebar-org-inner">
+          <div class="sidebar-org-avatar">${(org.name || 'S').slice(0, 1).toUpperCase()}</div>
+          <h2>${org.name}</h2>
         </div>
+        <span class="license-pill ${org.plan}">
+          ${org.plan === 'trial' ? `${remainingDays} gün` : org.plan}
+        </span>
       </div>
 
       <nav class="sidebar-nav">
         <button type="button" class="nav-item ${state.businessTab === 'overview' ? 'active' : ''}" data-tab="overview">
-          ${svgIcon('chart')} Genel Bakış
+          ${svgIcon('calendar')} Randevular
         </button>
         <button type="button" class="nav-item ${state.businessTab === 'calendar' ? 'active' : ''}" data-tab="calendar">
-          ${svgIcon('calendar')} Takvim
+          ${svgIcon('clock')} Takvim
         </button>
         <button type="button" class="nav-item ${state.businessTab === 'services' ? 'active' : ''}" data-tab="services">
-          ${svgIcon('scissors')} Hizmetler & Saatler
-        </button>
-        <button type="button" class="nav-item ${state.businessTab === 'profile' ? 'active' : ''}" data-tab="profile">
-          ${svgIcon('palette')} Profil & Sayfa Tasarımı
+          ${svgIcon('scissors')} Hizmetler
         </button>
         <button type="button" class="nav-item ${state.businessTab === 'customers' ? 'active' : ''}" data-tab="customers">
           ${svgIcon('users')} Müşteriler
+        </button>
+        <button type="button" class="nav-item ${state.businessTab === 'profile' ? 'active' : ''}" data-tab="profile">
+          ${svgIcon('palette')} Vitrin & Profil
         </button>
         <button type="button" class="nav-item ${state.businessTab === 'reviews' ? 'active' : ''}" data-tab="reviews">
           ${svgIcon('star')} Değerlendirmeler
         </button>
         <button type="button" class="nav-item ${state.businessTab === 'performance' ? 'active' : ''}" data-tab="performance">
-          ${svgIcon('trend')} Performans & Rapor
+          ${svgIcon('trend')} Raporlar
         </button>
         <button type="button" class="nav-item ${state.businessTab === 'notifications' ? 'active' : ''}" data-tab="notifications">
           ${svgIcon('bell')} Bildirimler
         </button>
-        <button type="button" class="nav-item ${state.businessTab === 'license' ? 'active' : ''}" data-tab="license">
-          ${svgIcon('key')} Lisans & Paket
-        </button>
       </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-pill btn-block btn-sm" id="btn-sidebar-license">
+          ${svgIcon('key', 12)} Lisans & Paket
+        </button>
+      </div>
     </aside>
 
     <section class="portal-main" id="business-main-content">
@@ -827,6 +810,11 @@ async function renderBusinessPortal(container) {
 
   container.appendChild(layout);
   const mainBox = layout.querySelector('#business-main-content');
+
+  const licBtn = layout.querySelector('#btn-sidebar-license');
+  if (licBtn) {
+    licBtn.onclick = () => loadBusinessTab('license');
+  }
 
   async function loadBusinessTab(tabKey) {
     state.businessTab = tabKey;
@@ -877,111 +865,163 @@ async function renderBusinessPortal(container) {
 }
 
 // --------------------------------------------------------------------------
-// 4.1 İŞLETME: GENEL BAKIŞ
+// 4.1 İŞLETME: CALENDLY TARZI RANDEVU YÖNETİMİ
 // --------------------------------------------------------------------------
 async function renderBusinessOverview(box, org) {
-  const [appts, customers, reviews] = await Promise.all([
+  const [appts, customers, reviews, services] = await Promise.all([
     api(`/rest/v1/appointments?organization_id=eq.${org.id}&order=starts_at.desc`),
     api(`/rest/v1/customers?organization_id=eq.${org.id}`),
-    api(`/rest/v1/reviews?organization_id=eq.${org.id}`)
+    api(`/rest/v1/reviews?organization_id=eq.${org.id}`),
+    api(`/rest/v1/services?organization_id=eq.${org.id}&order=name`)
   ]);
 
   const todayStr = new Date().toISOString().split('T')[0];
   const todayAppts = appts.filter(a => a.starts_at.startsWith(todayStr));
   const pendingAppts = appts.filter(a => a.status === 'Bekliyor');
-  const avgRating = reviews.length ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1) : '5.0';
+  const confirmedAppts = appts.filter(a => a.status !== 'Bekliyor');
 
   const bookingUrl = `${location.origin}/?r=${org.booking_link}`;
+  const accents = ['accent-pink', 'accent-amber', 'accent-purple', 'accent-emerald', 'accent-blue'];
 
   box.innerHTML = `
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
-      <div>
-        <h1 style="font-family: var(--font-system); font-size: 26px; font-weight: 800;">Genel Bakış</h1>
-        <p style="color: var(--text-muted); font-size: 14px;">${org.name} kontrol merkezi:</p>
+    <!-- Calendly Section Header -->
+    <div class="section-header">
+      <div class="section-header-title">
+        <h1>Randevular</h1>
       </div>
-      <div style="display:flex; gap: 10px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-booking-link">${svgIcon('copy', 14)} Randevu Bağlantısını Kopyala</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-show-qr">${svgIcon('qr', 14)} QR Kod</button>
+      <div class="section-header-actions">
+        <button type="button" class="btn btn-pill" id="btn-copy-booking-link">${svgIcon('copy', 13)} Sayfa Bağlantısı</button>
+        <button type="button" class="btn btn-pill" id="btn-show-qr">${svgIcon('qr', 13)} QR Kod</button>
+        <button type="button" class="btn btn-dark" id="btn-add-quick-appt">+ Yeni Randevu</button>
       </div>
     </div>
 
-    <!-- Metrik Kartları -->
+    <!-- Metrikler -->
     <div class="stats-grid">
       <div class="stat-card">
         <strong>${todayAppts.length}</strong>
         <span>Bugünkü Randevular</span>
       </div>
       <div class="stat-card">
-        <strong style="color: var(--warning);">${pendingAppts.length}</strong>
-        <span>Onay Bekleyen Talep</span>
+        <strong style="color:var(--warning);">${pendingAppts.length}</strong>
+        <span>Bekleyen Talep</span>
       </div>
       <div class="stat-card">
         <strong>${customers.length}</strong>
         <span>Kayıtlı Müşteri</span>
       </div>
       <div class="stat-card">
-        <strong style="color: #ff9500;">${svgIcon('star', 15)} ${avgRating}</strong>
-        <span>Ortalama Değerlendirme</span>
+        <strong>${services.length}</strong>
+        <span>Tanımlı Hizmet</span>
       </div>
     </div>
 
-    <!-- Onay Bekleyen Talepler -->
-    <div class="card" style="margin-bottom: 24px;">
-      <h2 style="font-family: var(--font-system); font-size: 18px; font-weight: 800; margin-bottom: 16px;">
-        Onay Bekleyen Talepler (${pendingAppts.length})
-      </h2>
+    <!-- Sekmeler: Gelen Talepler / Tüm Randevular -->
+    <div class="tab-group" style="margin-top:20px;">
+      <button type="button" class="tab-btn active" id="tab-sub-pending">Onay Bekleyenler (${pendingAppts.length})</button>
+      <button type="button" class="tab-btn" id="tab-sub-confirmed">Tüm Randevular (${confirmedAppts.length})</button>
+    </div>
+
+    <div id="sub-pending-list" class="event-cards-list">
       ${pendingAppts.length === 0 ? `
-        <div style="text-align: center; padding: 24px; color: var(--text-faint);">
-          Şu anda onay bekleyen yeni randevu talebi bulunmuyor.
+        <div class="card" style="text-align:center; padding:32px; color:var(--text-faint);">
+          Onay bekleyen randevu bulunmuyor.
         </div>
-      ` : `
-        <div style="display:flex; flex-direction:column; gap: 12px;">
-          ${pendingAppts.map(a => `
-            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-subtle); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-subtle); flex-wrap:wrap; gap:12px;">
-              <div>
-                <strong style="font-size:15px;">${a.customer_name}</strong>
-                <span class="status-badge badge-bekliyor" style="margin-left:8px;">Bekliyor</span>
-                <p style="font-size:13px; color:var(--text-muted); margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <span>${svgIcon('scissors', 13)} ${a.service_name}</span> · 
-                  <span>${svgIcon('clock', 13)} ${formatDate(a.starts_at)}</span> · 
-                  <span>${svgIcon('phone', 13)} ${a.customer_phone}</span>
-                </p>
-                ${a.notes ? `<p style="font-size:12px; color:var(--text-faint); margin-top:4px;">Not: ${a.notes}</p>` : ''}
+      ` : pendingAppts.map((a, i) => {
+        const acc = accents[i % accents.length];
+        return `
+          <div class="event-card">
+            <div class="event-card-accent ${acc}"></div>
+            <div class="event-card-body">
+              <div class="event-card-info">
+                <div class="event-card-title">${a.customer_name} — ${a.service_name}</div>
+                <div class="event-card-meta">
+                  ${formatDate(a.starts_at)} · 📞 ${a.customer_phone}
+                  ${a.notes ? ` · <span style="color:var(--text-muted); font-style:italic;">"${a.notes}"</span>` : ''}
+                </div>
               </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <input type="text" placeholder="Karar notu ekle" id="note-${a.id}" style="width:160px; padding:6px 10px; font-size:12px;">
+              <div class="event-card-actions">
+                <input type="text" placeholder="Karar notu" id="note-${a.id}" style="width:130px; padding:4px 8px; font-size:12px;">
                 <button type="button" class="btn btn-primary btn-sm btn-action-approve" data-id="${a.id}">Onayla</button>
-                <button type="button" class="btn btn-danger btn-sm btn-action-reject" data-id="${a.id}">Reddet</button>
+                <button type="button" class="btn btn-secondary btn-sm btn-action-reject" data-id="${a.id}">Reddet</button>
               </div>
             </div>
-          `).join('')}
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div id="sub-confirmed-list" class="event-cards-list" style="display:none;">
+      ${confirmedAppts.length === 0 ? `
+        <div class="card" style="text-align:center; padding:32px; color:var(--text-faint);">
+          Kayıtlı randevu bulunmuyor.
         </div>
-      `}
+      ` : confirmedAppts.map((a, i) => {
+        const acc = accents[(i + 1) % accents.length];
+        return `
+          <div class="event-card">
+            <div class="event-card-accent ${acc}"></div>
+            <div class="event-card-body">
+              <div class="event-card-info">
+                <div class="event-card-title">${a.customer_name} — ${a.service_name}</div>
+                <div class="event-card-meta">
+                  ${formatDate(a.starts_at)} · <span class="status-badge badge-${a.status.toLowerCase()}">${a.status}</span> · 📞 ${a.customer_phone}
+                </div>
+              </div>
+              <div class="event-card-actions">
+                <button type="button" class="btn btn-ghost btn-sm btn-quick-view-appt" data-id="${a.id}">Detay</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
     </div>
 
     <!-- QR Kod Modalı -->
     <div id="qr-modal" class="modal-backdrop" style="display:none;">
       <div class="modal-card" style="text-align:center;">
         <div class="modal-header">
-          <h2 style="font-family: var(--font-system); font-size: 18px; font-weight: 800;">Randevu QR Kodunuz</h2>
+          <h2 style="font-size:16px; font-weight:700;">Randevu Sayfası QR Kodu</h2>
           <button type="button" class="modal-close" id="btn-close-qr">${svgIcon('close', 16)}</button>
         </div>
-        <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
-          Müşterilerinizin telefon kamerasıyla okutup doğrudan randevu alabilmesi için bu kodu paylaşabilirsiniz.
-        </p>
-        <div id="qr-render-box" style="margin:20px auto; padding:16px; background:white; border-radius:16px; display:inline-block; border:1px solid var(--border-subtle);"></div>
-        <div style="margin-top:16px;">
-          <input type="text" readonly value="${bookingUrl}" id="modal-booking-url" style="text-align:center; margin-bottom:10px;">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-modal-url">${svgIcon('copy', 14)} Bağlantıyı Kopyala</button>
+        <div id="qr-render-box" style="margin:16px auto; padding:12px; background:white; border-radius:12px; display:inline-block; border:1px solid var(--border-subtle);"></div>
+        <div style="margin-top:12px;">
+          <input type="text" readonly value="${bookingUrl}" id="modal-booking-url" style="text-align:center; margin-bottom:10px; font-size:12px;">
+          <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-copy-modal-url">${svgIcon('copy', 13)} Bağlantıyı Kopyala</button>
         </div>
       </div>
     </div>
   `;
 
+  // Tab Geçişleri
+  const tabPending = box.querySelector('#tab-sub-pending');
+  const tabConfirmed = box.querySelector('#tab-sub-confirmed');
+  const listPending = box.querySelector('#sub-pending-list');
+  const listConfirmed = box.querySelector('#sub-confirmed-list');
+
+  tabPending.onclick = () => {
+    tabPending.className = 'tab-btn active';
+    tabConfirmed.className = 'tab-btn';
+    listPending.style.display = 'flex';
+    listConfirmed.style.display = 'none';
+  };
+
+  tabConfirmed.onclick = () => {
+    tabConfirmed.className = 'tab-btn active';
+    tabPending.className = 'tab-btn';
+    listPending.style.display = 'none';
+    listConfirmed.style.display = 'flex';
+  };
+
+  box.querySelector('#btn-add-quick-appt').onclick = () => {
+    state.businessTab = 'calendar';
+    renderBusinessPortal(box.closest('.container') || document.getElementById('app'));
+  };
+
   box.querySelector('#btn-copy-booking-link').onclick = () => {
     navigator.clipboard.writeText(bookingUrl).then(() => {
-      toast('Randevu adresi panoya kopyalandı.', 'success');
-    }).catch(() => toast('Adresi kopyalayın.', 'warning'));
+      toast('Randevu sayfası bağlantısı kopyalandı.', 'success');
+    }).catch(() => toast('Kopyalanamadı.', 'warning'));
   };
 
   const qrModal = box.querySelector('#qr-modal');
@@ -993,8 +1033,47 @@ async function renderBusinessOverview(box, org) {
 
   box.querySelector('#btn-copy-modal-url').onclick = () => {
     navigator.clipboard.writeText(bookingUrl);
-    toast('Kopyalandı!', 'success');
+    toast('Kopyalandı.', 'success');
   };
+
+  box.querySelectorAll('.btn-action-approve').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.getAttribute('data-id');
+      const note = box.querySelector(`#note-${id}`).value.trim();
+      btn.disabled = true;
+      try {
+        await api(`/rest/v1/appointments?id=eq.${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'Onaylandı', decision_note: note })
+        });
+        toast('Randevu onaylandı.', 'success');
+        await renderBusinessOverview(box, org);
+      } catch (e) {
+        toast(e.message, 'error');
+        btn.disabled = false;
+      }
+    };
+  });
+
+  box.querySelectorAll('.btn-action-reject').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.getAttribute('data-id');
+      const note = box.querySelector(`#note-${id}`).value.trim();
+      btn.disabled = true;
+      try {
+        await api(`/rest/v1/appointments?id=eq.${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'İptal', decision_note: note })
+        });
+        toast('Randevu reddedildi.', 'info');
+        await renderBusinessOverview(box, org);
+      } catch (e) {
+        toast(e.message, 'error');
+        btn.disabled = false;
+      }
+    };
+  });
+}
 
   box.querySelectorAll('.btn-action-approve').forEach(btn => {
     btn.onclick = async () => {
@@ -1990,7 +2069,7 @@ async function renderManagerSettings(box) {
 }
 
 // --------------------------------------------------------------------------
-// 6. MÜŞTERİYE AÇIK RANDEVU SAYFASI
+// 6. MÜŞTERİYE AÇIK RANDEVU SAYFASI (CALENDLY PREVIEW STYLE)
 // --------------------------------------------------------------------------
 async function renderBookingPage(container) {
   if (!state.bookingKey && state.bookingCode) {
@@ -1999,9 +2078,7 @@ async function renderBookingPage(container) {
   }
 
   const card = document.createElement('div');
-  card.className = 'card';
-  card.style.maxWidth = '600px';
-  card.style.margin = '40px auto';
+  card.className = 'booking-preview-container';
 
   try {
     const services = await api('/rest/v1/rpc/public_services', {
@@ -2010,8 +2087,14 @@ async function renderBookingPage(container) {
     });
 
     if (!services || services.length === 0) {
-      card.innerHTML = `<p style="text-align:center;">İşletme bulunamadı veya hizmet eklenmemiş.</p><p style="text-align:center;"><a href="/">Ana Sayfa</a></p>`;
+      card.innerHTML = `
+        <div style="padding:40px; text-align:center;">
+          <p>İşletme bulunamadı veya henüz aktif hizmet eklenmemiş.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-back" style="margin-top:16px;">Ana Sayfaya Dön</button>
+        </div>
+      `;
       container.appendChild(card);
+      card.querySelector('#btn-empty-back').onclick = () => { state.activeView = 'landing'; render(); };
       return;
     }
 
@@ -2019,31 +2102,41 @@ async function renderBookingPage(container) {
     const firmPhone = services[0].phone || '';
     const firmAddress = services[0].address || '';
     const firmDesc = services[0].description_firm || '';
+    const firmInitial = (firmName || 'S').slice(0, 2).toUpperCase();
 
     card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-to-explore">${svgIcon('arrowLeft', 14)} Keşfete Dön</button>
-        <span class="hero-pill" style="font-size:11px;">ONLİNE RANDEVU</span>
+      <div class="preview-top-banner">
+        <span>Randevu Planlama Sayfası</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-to-explore" style="color:#ffffff; padding:2px 8px;">
+          ${svgIcon('arrowLeft', 12)} Keşfete Dön
+        </button>
       </div>
 
-      <div style="text-align:center; margin-bottom:20px;">
-        <h1 style="font-family:var(--font-heading); font-size:24px; font-weight:800; letter-spacing:-0.5px;">${firmName}</h1>
-        ${firmDesc ? `<p style="color:var(--text-muted); font-size:13px; margin:4px 0;">${firmDesc}</p>` : ''}
-        ${firmAddress ? `<p style="color:var(--text-faint); font-size:12px; margin-top:2px;">📍 ${firmAddress}</p>` : ''}
+      <div class="booking-preview-header">
+        <div class="booking-preview-logo">${firmInitial}</div>
+        <div class="booking-preview-host">${firmName}</div>
+        <div class="booking-preview-title" id="preview-active-service-title">${services[0].name}</div>
+        <div class="booking-preview-details">
+          <span>${svgIcon('clock', 13)} <strong id="preview-active-duration">${services[0].duration_minutes} dk</strong></span>
+          ${firmAddress ? `<span>${svgIcon('mapPin', 13)} ${firmAddress}</span>` : ''}
+          <span><strong id="preview-active-price">₺${services[0].price || 0}</strong></span>
+        </div>
       </div>
 
-      <div class="tab-group" style="width:100%;">
-        <button type="button" class="tab-btn active" id="tab-cust-book" style="flex:1;">Randevu Al</button>
-        <button type="button" class="tab-btn" id="tab-cust-status" style="flex:1;">Talebimi Sorgula</button>
-        <button type="button" class="tab-btn" id="tab-cust-review" style="flex:1;">Değerlendirme</button>
+      <div style="padding:0 24px;">
+        <div class="tab-group" style="margin-bottom:16px;">
+          <button type="button" class="tab-btn active" id="tab-cust-book">Randevu Al</button>
+          <button type="button" class="tab-btn" id="tab-cust-status">Talebimi Sorgula</button>
+          <button type="button" class="tab-btn" id="tab-cust-review">Değerlendirme</button>
+        </div>
       </div>
 
-      <div id="cust-pane-book">
+      <div class="booking-preview-body" id="cust-pane-book">
         <form id="form-cust-request">
           <div class="form-group">
-            <label for="cust-svc-select">Hizmet Seçin</label>
+            <label for="cust-svc-select">Hizmet</label>
             <select id="cust-svc-select" required>
-              ${services.map(s => `<option value="${s.id}">${s.name} (${s.duration_minutes} dk · ₺${s.price || 0})</option>`).join('')}
+              ${services.map(s => `<option value="${s.id}" data-duration="${s.duration_minutes}" data-price="${s.price || 0}">${s.name} (${s.duration_minutes} dk · ₺${s.price || 0})</option>`).join('')}
             </select>
           </div>
 
@@ -2054,7 +2147,9 @@ async function renderBookingPage(container) {
 
           <div class="form-group">
             <label for="cust-time-select">Müsait Saat</label>
-            <select id="cust-time-select" required><option value="">Saatler yükleniyor…</option></select>
+            <select id="cust-time-select" required>
+              <option value="">Saatler kontrol ediliyor…</option>
+            </select>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
@@ -2069,34 +2164,37 @@ async function renderBookingPage(container) {
           </div>
 
           <div class="form-group">
-            <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; text-transform:none; font-weight:normal;">
               <input type="checkbox" id="cust-consent" checked style="width:auto;">
-              <span>Randevu hatırlatmaları almayı onaylıyorum.</span>
+              <span>Randevu onay ve hatırlatma mesajı almayı onaylıyorum.</span>
             </label>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block" id="btn-submit-booking">Onaya Gönder</button>
+          <button type="submit" class="btn btn-dark btn-block" id="btn-submit-booking" style="padding:10px; font-size:14px; margin-top:8px;">
+            Randevuyu Onayla
+          </button>
         </form>
 
-        <div id="booking-success-box" style="display:none; text-align:center; padding:20px; background:var(--primary-light); border-radius:var(--radius-md); margin-top:20px;">
-          <h2 style="font-size:18px; font-weight:800; color:var(--primary);">Randevu Talebiniz Alındı!</h2>
-          <p style="font-size:13px; margin:6px 0;">Takip Kodunuz:</p>
-          <div id="booking-code-display" style="font-size:20px; font-weight:800; font-family:monospace; background:white; padding:8px 16px; border-radius:8px; display:inline-block; margin:6px 0;"></div>
+        <div id="booking-success-box" style="display:none; text-align:center; padding:24px; background:var(--bg-subtle); border-radius:var(--radius-md); margin-top:16px;">
+          <div style="color:var(--success); font-size:24px; margin-bottom:6px;">✓</div>
+          <h2 style="font-size:17px; font-weight:700; color:var(--text-main);">Randevu Talebiniz Alındı</h2>
+          <p style="font-size:12.5px; color:var(--text-muted); margin:4px 0 10px;">Takip kodunuz ile dilediğiniz an onay durumunu sorgulayabilirsiniz:</p>
+          <div id="booking-code-display" style="font-size:18px; font-weight:800; font-family:monospace; background:white; padding:8px 16px; border-radius:var(--radius-sm); border:1px solid var(--border-medium); display:inline-block; margin-bottom:12px;"></div>
         </div>
       </div>
 
-      <div id="cust-pane-status" style="display:none;">
+      <div class="booking-preview-body" id="cust-pane-status" style="display:none;">
         <div class="form-group">
           <label for="input-check-code">Takip Kodu</label>
           <div style="display:flex; gap:8px;">
             <input type="text" id="input-check-code" placeholder="SP-XXXXXX" value="${state.bookingCode}">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-run-check">Sorgula</button>
+            <button type="button" class="btn btn-dark btn-sm" id="btn-run-check">Sorgula</button>
           </div>
         </div>
         <div id="status-result-box" style="margin-top:16px;"></div>
       </div>
 
-      <div id="cust-pane-review" style="display:none;">
+      <div class="booking-preview-body" id="cust-pane-review" style="display:none;">
         <form id="form-cust-review">
           <div class="form-group">
             <label for="rev-reviewer">Adınız</label>
@@ -2105,18 +2203,18 @@ async function renderBookingPage(container) {
           <div class="form-group">
             <label for="rev-rating">Puan</label>
             <select id="rev-rating">
-              <option value="5">★★★★★ (5)</option>
-              <option value="4">★★★★☆ (4)</option>
-              <option value="3">★★★☆☆ (3)</option>
-              <option value="2">★★☆☆☆ (2)</option>
-              <option value="1">★☆☆☆☆ (1)</option>
+              <option value="5">★★★★★ (5 - Mükemmel)</option>
+              <option value="4">★★★★☆ (4 - İyi)</option>
+              <option value="3">★★★☆☆ (3 - Orta)</option>
+              <option value="2">★★☆☆☆ (2 - Zayıf)</option>
+              <option value="1">★☆☆☆☆ (1 - Kötü)</option>
             </select>
           </div>
           <div class="form-group">
             <label for="rev-comment">Yorumunuz</label>
-            <textarea id="rev-comment" rows="3"></textarea>
+            <textarea id="rev-comment" rows="3" placeholder="Hizmet hakkındaki düşünceleriniz…"></textarea>
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Gönder</button>
+          <button type="submit" class="btn btn-dark btn-block">Değerlendirmeyi Gönder</button>
         </form>
       </div>
     `;
@@ -2138,13 +2236,32 @@ async function renderBookingPage(container) {
     const paneStatus = card.querySelector('#cust-pane-status');
     const paneReview = card.querySelector('#cust-pane-review');
 
-    tabBook.onclick = () => { tabBook.className = 'tab-btn active'; tabStatus.className = 'tab-btn'; tabReview.className = 'tab-btn'; paneBook.style.display = 'block'; paneStatus.style.display = 'none'; paneReview.style.display = 'none'; };
-    tabStatus.onclick = () => { tabStatus.className = 'tab-btn active'; tabBook.className = 'tab-btn'; tabReview.className = 'tab-btn'; paneStatus.style.display = 'block'; paneBook.style.display = 'none'; paneReview.style.display = 'none'; };
-    tabReview.onclick = () => { tabReview.className = 'tab-btn active'; tabBook.className = 'tab-btn'; tabStatus.className = 'tab-btn'; paneReview.style.display = 'block'; paneBook.style.display = 'none'; paneStatus.style.display = 'none'; };
+    tabBook.onclick = () => {
+      tabBook.className = 'tab-btn active'; tabStatus.className = 'tab-btn'; tabReview.className = 'tab-btn';
+      paneBook.style.display = 'block'; paneStatus.style.display = 'none'; paneReview.style.display = 'none';
+    };
+    tabStatus.onclick = () => {
+      tabStatus.className = 'tab-btn active'; tabBook.className = 'tab-btn'; tabReview.className = 'tab-btn';
+      paneStatus.style.display = 'block'; paneBook.style.display = 'none'; paneReview.style.display = 'none';
+    };
+    tabReview.onclick = () => {
+      tabReview.className = 'tab-btn active'; tabBook.className = 'tab-btn'; tabStatus.className = 'tab-btn';
+      paneReview.style.display = 'block'; paneBook.style.display = 'none'; paneStatus.style.display = 'none';
+    };
 
     const svcSelect = card.querySelector('#cust-svc-select');
     const dateInput = card.querySelector('#cust-date-select');
     const timeSelect = card.querySelector('#cust-time-select');
+
+    svcSelect.onchange = () => {
+      const opt = svcSelect.selectedOptions[0];
+      if (opt) {
+        card.querySelector('#preview-active-service-title').textContent = opt.textContent.split(' (')[0];
+        card.querySelector('#preview-active-duration').textContent = `${opt.getAttribute('data-duration')} dk`;
+        card.querySelector('#preview-active-price').textContent = `₺${opt.getAttribute('data-price')}`;
+      }
+      updateAvailableTimes();
+    };
 
     async function updateAvailableTimes() {
       timeSelect.innerHTML = '<option value="">Uygun saatler kontrol ediliyor…</option>';
@@ -2155,7 +2272,7 @@ async function renderBookingPage(container) {
         });
         timeSelect.innerHTML = '';
         if (!slots || slots.length === 0) {
-          timeSelect.innerHTML = '<option value="">Bu tarihte müsait saat yok</option>';
+          timeSelect.innerHTML = '<option value="">Bu tarihte müsait saat bulunmuyor</option>';
           card.querySelector('#btn-submit-booking').disabled = true;
           return;
         }
@@ -2171,7 +2288,6 @@ async function renderBookingPage(container) {
       }
     }
 
-    svcSelect.onchange = updateAvailableTimes;
     dateInput.onchange = updateAvailableTimes;
     await updateAvailableTimes();
 
@@ -2192,20 +2308,23 @@ async function renderBookingPage(container) {
       const succ = card.querySelector('#booking-success-box');
       card.querySelector('#booking-code-display').textContent = res.booking_code;
       succ.style.display = 'block';
-      toast('Talebiniz iletildi.', 'success');
+      toast('Randevu talebiniz başarıyla iletildi.', 'success');
     };
 
     card.querySelector('#btn-run-check').onclick = async () => {
       const code = card.querySelector('#input-check-code').value.trim();
       const resBox = card.querySelector('#status-result-box');
       const rows = await api('/rest/v1/rpc/check_booking_status', { method: 'POST', body: JSON.stringify({ booking_code: code }) });
-      if (!rows.length) { resBox.innerHTML = '<p style="color:var(--danger);">Kayıt bulunamadı.</p>'; return; }
+      if (!rows.length) { resBox.innerHTML = '<p style="color:var(--danger); font-size:13px;">Kayıt bulunamadı.</p>'; return; }
       const a = rows[0];
       resBox.innerHTML = `
-        <div style="background:var(--bg-subtle); padding:14px; border-radius:10px; font-size:13px;">
-          <strong>${a.firm_name}</strong> - <span class="status-badge badge-${a.status.toLowerCase()}">${a.status}</span>
-          <p style="margin-top:6px;">${a.service_name} · ${formatDate(a.starts_at)}</p>
-          ${a.decision_note ? `<p style="margin-top:4px; color:var(--text-muted);">Not: ${a.decision_note}</p>` : ''}
+        <div style="background:var(--bg-subtle); padding:14px; border-radius:var(--radius-sm); font-size:13px; border:1px solid var(--border-subtle);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${a.firm_name}</strong>
+            <span class="status-badge badge-${a.status.toLowerCase()}">${a.status}</span>
+          </div>
+          <p style="margin-top:6px; color:var(--text-muted);">${a.service_name} · ${formatDate(a.starts_at)}</p>
+          ${a.decision_note ? `<p style="margin-top:6px; font-size:12px; color:var(--primary);"><strong>İşletme Notu:</strong> ${a.decision_note}</p>` : ''}
         </div>
       `;
     };
@@ -2221,12 +2340,12 @@ async function renderBookingPage(container) {
           comment: card.querySelector('#rev-comment').value.trim()
         })
       });
-      toast('Yorumunuz kaydedildi.', 'success');
-      card.querySelector('#cust-pane-review').innerHTML = '<p style="text-align:center; color:var(--success);">Teşekkürler!</p>';
+      toast('Değerlendirmeniz kaydedildi.', 'success');
+      card.querySelector('#cust-pane-review').innerHTML = '<p style="text-align:center; color:var(--success); padding:20px;">Değerlendirmeniz için teşekkür ederiz.</p>';
     };
 
   } catch (err) {
-    card.innerHTML = `<p style="color:var(--danger);">${err.message}</p>`;
+    card.innerHTML = `<p style="color:var(--danger); padding:20px;">${err.message}</p>`;
     container.appendChild(card);
   }
 }
