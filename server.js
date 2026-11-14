@@ -23,7 +23,7 @@ class MemoryDB {
     this.users = [
       {
         id: 'usr-admin-owner',
-        email: 'kelemci.engincan@gmail.com',
+        email: 'kelemciengincan@gmail.com',
         password: 'enogce3943',
         role: 'manager'
       },
@@ -49,7 +49,7 @@ class MemoryDB {
 
     this.managers = [
       'usr-admin-owner',
-      'kelemci.engincan@gmail.com',
+      'kelemciengincan@gmail.com',
       'usr-admin-1',
       'admin@smartplanner.app'
     ];

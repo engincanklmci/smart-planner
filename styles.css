@@ -1,82 +1,86 @@
 /* ==========================================================================
-   SMART PLANNER - APPLE HIG DESIGN SYSTEM
-   Temalar: Apple Aydınlık (Cupertino), Apple Karanlık (Space Black), Apple Titanium
+   SMART PLANNER - MODERN APPLE HIG SaaS DESIGN SYSTEM
    ========================================================================== */
 
 :root {
-  --font-system: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Manrope', sans-serif;
+  --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'DM Sans', sans-serif;
 
-  /* Tema 1: Apple Aydınlık (Cupertino Light) */
+  /* Tema 1: Apple Aydınlık (Cupertino) */
   --bg-app: #f5f5f7;
-  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-surface: rgba(255, 255, 255, 0.85);
   --bg-card: #ffffff;
-  --bg-subtle: #fbfbfd;
-  --bg-inset: #ebebf0;
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-focus: #0071e3;
+  --bg-subtle: #fafafc;
+  --bg-inset: #f0f0f4;
+  --border-subtle: #e5e5ea;
+  --border-focus: #205c44;
   --text-main: #1d1d1f;
   --text-muted: #6e6e73;
-  --text-faint: #86868b;
-  
-  --primary: #0071e3;
-  --primary-hover: #0077ed;
-  --primary-light: #e8f2fe;
+  --text-faint: #8e8e93;
+
+  --brand-green: #205c44;
+  --brand-green-hover: #174d39;
+  --brand-lime: #e0f6b4;
+  --brand-shadow: rgba(32, 92, 68, 0.25);
+
+  --primary: #205c44;
+  --primary-hover: #174d39;
+  --primary-light: #eef7f2;
   --primary-contrast: #ffffff;
-  
-  --accent-emerald: #34c759;
-  --accent-emerald-light: #eafaf1;
-  
-  --danger: #ff3b30;
-  --danger-light: #ffebe9;
-  --warning: #ff9500;
-  --warning-light: #fff5e5;
-  --info: #0071e3;
-  --info-light: #e8f2fe;
-  --success: #34c759;
-  --success-light: #eafaf1;
-  
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+
+  --danger: #e0382b;
+  --danger-light: #fdf2f2;
+  --warning: #d97706;
+  --warning-light: #fef8ee;
+  --info: #0284c7;
+  --info-light: #f0f9ff;
+  --success: #16a34a;
+  --success-light: #f0fdf4;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --radius-full: 9999px;
-  --transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 0.16s ease;
+  --transition-normal: 0.24s ease;
 }
 
 [data-theme="dark"] {
-  /* Tema 2: Apple Karanlık (OLED Space Black) */
+  /* Tema 2: Apple Karanlık (Space Black) */
   --bg-app: #000000;
   --bg-surface: rgba(28, 28, 30, 0.85);
   --bg-card: #1c1c1e;
-  --bg-subtle: #2c2c2e;
-  --bg-inset: #161618;
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --border-focus: #2997ff;
+  --bg-subtle: #242426;
+  --bg-inset: #121214;
+  --border-subtle: #2c2c2e;
+  --border-focus: #34d399;
   --text-main: #f5f5f7;
-  --text-muted: #a1a1a6;
-  --text-faint: #6e6e73;
-  
-  --primary: #2997ff;
-  --primary-hover: #40a9ff;
-  --primary-light: #0d2b45;
-  --primary-contrast: #ffffff;
-  
-  --accent-emerald: #30d158;
-  --accent-emerald-light: #0d381e;
-  
-  --danger: #ff453a;
+  --text-muted: #98989d;
+  --text-faint: #636366;
+
+  --brand-green: #2a7c5c;
+  --brand-green-hover: #349c74;
+  --brand-lime: #e0f6b4;
+  --brand-shadow: rgba(0, 0, 0, 0.5);
+
+  --primary: #34d399;
+  --primary-hover: #10b981;
+  --primary-light: #0d281e;
+  --primary-contrast: #061e14;
+
+  --danger: #ef4444;
   --danger-light: #3d1414;
-  --warning: #ff9f0a;
+  --warning: #f59e0b;
   --warning-light: #3d280d;
-  --info: #2997ff;
-  --info-light: #0d2b45;
-  --success: #30d158;
-  --success-light: #0d381e;
-  
+  --info: #38bdf8;
+  --info-light: #0c2d48;
+  --success: #34d399;
+  --success-light: #0d281e;
+
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
@@ -84,41 +88,43 @@
 
 [data-theme="titanium"] {
   /* Tema 3: Apple Titanium (M4 Brushed Slate) */
-  --bg-app: #0d1117;
-  --bg-surface: rgba(22, 31, 46, 0.82);
-  --bg-card: #161f2e;
-  --bg-subtle: #1c2738;
-  --bg-inset: #090d13;
-  --border-subtle: rgba(255, 255, 255, 0.09);
+  --bg-app: #0e121a;
+  --bg-surface: rgba(22, 28, 40, 0.85);
+  --bg-card: #161c28;
+  --bg-subtle: #1c2434;
+  --bg-inset: #090d14;
+  --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #38bdf8;
-  --text-main: #f0f6fc;
-  --text-muted: #8b949e;
-  --text-faint: #586069;
-  
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  --brand-green: #10b981;
+  --brand-green-hover: #059669;
+  --brand-lime: #a7f3d0;
+  --brand-shadow: rgba(0, 0, 0, 0.6);
+
   --primary: #38bdf8;
   --primary-hover: #0ea5e9;
-  --primary-light: #0c2d48;
-  --primary-contrast: #0b1320;
-  
-  --accent-emerald: #34d399;
-  --accent-emerald-light: #064e3b;
-  
+  --primary-light: #0f2740;
+  --primary-contrast: #071524;
+
   --danger: #f87171;
-  --danger-light: #451a1a;
+  --danger-light: #3d1717;
   --warning: #fbbf24;
-  --warning-light: #45320c;
+  --warning-light: #3d2c0b;
   --info: #38bdf8;
-  --info-light: #0c2d48;
+  --info-light: #0f2740;
   --success: #34d399;
-  --success-light: #064e3b;
-  
+  --success-light: #093322;
+
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.8);
 }
 
 /* ==========================================================================
-   RESET VE TEMEL TİPOGRAFİ
+   RESET & TEMEL STİLLER
    ========================================================================== */
 
 *, *::before, *::after {
@@ -147,7 +153,6 @@ a {
   color: var(--primary);
   text-decoration: none;
   font-weight: 600;
-  transition: color var(--transition-fast);
 }
 
 a:hover {
@@ -162,56 +167,72 @@ button, input, select, textarea {
 }
 
 /* ==========================================================================
-   APPLE TARZI ÜST BAR (FROSTED GLASS NAVIGATION)
+   ORİJİNAL LOGO VE ÜST BAR (APP HEADER)
    ========================================================================== */
 
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 100;
   background-color: var(--bg-surface);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 10px 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: background-color var(--transition-normal), border-color var(--transition-normal);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-decoration: none;
   cursor: pointer;
 }
 
-.brand-icon {
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(135deg, #0071e3, #34c759);
-  border-radius: 10px;
+/* Orijinal Smart Planner Logosu */
+.brand-badge, .brand-icon {
+  width: 38px;
+  height: 38px;
+  background: var(--brand-green);
+  border-radius: 11px;
   display: grid;
   place-items: center;
-  color: white;
+  color: var(--brand-lime);
   font-weight: 800;
-  font-size: 18px;
-  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
+  font-size: 20px;
+  box-shadow: 0 4px 14px var(--brand-shadow);
+  flex-shrink: 0;
+  line-height: 1;
 }
 
-.brand-name {
-  font-family: var(--font-system);
-  font-size: 19px;
+.brand-title, .brand-name {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--brand-green-hover);
+  letter-spacing: -0.5px;
+}
+
+.brand-title span, .brand-name span {
+  color: var(--brand-green);
   font-weight: 700;
-  letter-spacing: -0.4px;
+}
+
+[data-theme="dark"] .brand-title,
+[data-theme="dark"] .brand-name,
+[data-theme="titanium"] .brand-title,
+[data-theme="titanium"] .brand-name {
   color: var(--text-main);
 }
 
-.brand-name span {
-  color: var(--primary);
-  font-weight: 800;
+[data-theme="dark"] .brand-title span,
+[data-theme="dark"] .brand-name span,
+[data-theme="titanium"] .brand-title span,
+[data-theme="titanium"] .brand-name span {
+  color: var(--brand-lime);
 }
 
 .header-actions {
@@ -220,7 +241,6 @@ button, input, select, textarea {
   gap: 12px;
 }
 
-/* Tema Seçici (Apple Segmented Style) */
 .theme-select {
   background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
@@ -231,51 +251,10 @@ button, input, select, textarea {
   color: var(--text-main);
   cursor: pointer;
   outline: none;
-  transition: all var(--transition-fast);
-}
-
-.theme-select:hover {
-  background: var(--bg-subtle);
-}
-
-/* Bildirim Zili ve Rozet */
-.notif-bell-btn {
-  position: relative;
-  background: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.notif-bell-btn:hover {
-  background: var(--bg-subtle);
-  transform: scale(1.05);
-}
-
-.notif-badge-count {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  background: var(--danger);
-  color: white;
-  font-size: 10px;
-  font-weight: 800;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 2px 6px rgba(255, 59, 48, 0.4);
 }
 
 /* ==========================================================================
-   KARTLAR VE YÜZEYLER
+   KAPSAYICI VE KARTLAR
    ========================================================================== */
 
 .container {
@@ -288,7 +267,7 @@ button, input, select, textarea {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 30px;
+  padding: 28px;
   box-shadow: var(--shadow-sm);
   transition: all var(--transition-fast);
 }
@@ -297,20 +276,20 @@ button, input, select, textarea {
   box-shadow: var(--shadow-md);
 }
 
-/* Apple Tarzı Butonlar */
+/* Butonlar */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 20px;
-  border-radius: var(--radius-full);
-  font-family: var(--font-system);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
   font-weight: 600;
   font-size: 13.5px;
   cursor: pointer;
   border: 1px solid transparent;
   transition: all var(--transition-fast);
+  white-space: nowrap;
 }
 
 .btn-primary {
@@ -321,7 +300,6 @@ button, input, select, textarea {
 .btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
 }
 
 .btn-secondary {
@@ -338,7 +316,7 @@ button, input, select, textarea {
 .btn-danger {
   background: var(--danger-light);
   color: var(--danger);
-  border-color: rgba(255, 59, 48, 0.2);
+  border-color: rgba(224, 56, 43, 0.2);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -352,11 +330,11 @@ button, input, select, textarea {
 
 .btn-sm {
   padding: 6px 14px;
-  font-size: 12px;
-  border-radius: var(--radius-full);
+  font-size: 12.5px;
+  border-radius: var(--radius-sm);
 }
 
-/* Formlar ve Girdiler */
+/* Formlar */
 .form-group {
   margin-bottom: 16px;
 }
@@ -371,9 +349,9 @@ label {
 
 input, select, textarea {
   width: 100%;
-  padding: 12px 16px;
+  padding: 11px 14px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--bg-card);
   color: var(--text-main);
   outline: none;
@@ -383,25 +361,24 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+  box-shadow: 0 0 0 3px rgba(32, 92, 68, 0.15);
 }
 
-/* Sekmeler (Apple Segmented Bar) */
+/* Sekmeler */
 .tab-group {
   display: inline-flex;
   background: var(--bg-inset);
   padding: 4px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   gap: 4px;
   margin: 16px 0;
-  overflow-x: auto;
   max-width: 100%;
 }
 
 .tab-btn {
-  padding: 8px 18px;
+  padding: 8px 16px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   font-weight: 600;
@@ -419,230 +396,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ==========================================================================
-   KEŞFET / PAZAR YERİ (DIRECTORY & EXPLORE)
-   ========================================================================== */
-
-.explore-header {
-  text-align: center;
-  padding: 30px 0 20px;
-}
-
-.explore-header h1 {
-  font-family: var(--font-system);
-  font-size: clamp(28px, 4vw, 42px);
-  font-weight: 800;
-  letter-spacing: -1px;
-  margin-bottom: 10px;
-}
-
-.explore-search-bar {
-  max-width: 680px;
-  margin: 0 auto 24px;
-  display: flex;
-  gap: 10px;
-  background: var(--bg-card);
-  padding: 6px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-md);
-}
-
-.explore-search-bar input {
-  border: none;
-  padding: 10px 18px;
-  background: transparent;
-  box-shadow: none;
-}
-
-.explore-categories {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 30px;
-}
-
-.category-pill {
-  padding: 7px 16px;
-  border-radius: var(--radius-full);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.category-pill:hover, .category-pill.active {
-  background: var(--text-main);
-  color: var(--bg-app);
-  border-color: var(--text-main);
-}
-
-/* İşletme Kartları Grid */
-.directory-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
-}
-
-.directory-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  transition: all var(--transition-fast);
-}
-
-.directory-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-}
-
-.directory-cover {
-  height: 160px;
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  background-color: var(--bg-inset);
-}
-
-.directory-logo-badge {
-  position: absolute;
-  bottom: -22px;
-  left: 20px;
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  border: 3px solid var(--bg-card);
-  background-size: cover;
-  background-position: center;
-  background-color: var(--bg-card);
-  box-shadow: var(--shadow-md);
-}
-
-.directory-body {
-  padding: 30px 20px 20px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.directory-body h3 {
-  font-family: var(--font-system);
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text-main);
-  margin-bottom: 4px;
-}
-
-.directory-meta {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-}
-
-.directory-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #ff9500;
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.directory-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0 16px;
-}
-
-.tag-badge {
-  background: var(--bg-inset);
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-}
-
-.directory-footer {
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* ==========================================================================
-   CANLI YÖNETİCİ BİLDİRİMLERİ (LIVE NOTIFICATIONS FEED)
-   ========================================================================== */
-
-.notif-feed-container {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.notif-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-fast);
-}
-
-.notif-item.unread {
-  border-left: 4px solid var(--primary);
-  background: var(--primary-light);
-}
-
-.notif-icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  flex-shrink: 0;
-}
-
-.notif-icon-signup { background: #eafaf1; color: #34c759; }
-.notif-icon-login { background: #e8f2fe; color: #0071e3; }
-.notif-icon-booking { background: #fff5e5; color: #ff9500; }
-.notif-icon-review { background: #fdf2f8; color: #ec4899; }
-
-/* ==========================================================================
-   İŞLETME PROFİLİ & SAYFA DÜZENLEME
-   ========================================================================== */
-
-.profile-editor-shell {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-
-.image-preview-box {
-  height: 140px;
-  border-radius: var(--radius-md);
-  background-size: cover;
-  background-position: center;
-  border: 1px solid var(--border-subtle);
-  margin-top: 8px;
-}
-
-/* ==========================================================================
-   PORTAL DÜZENİ VE SIDEBAR
+   PORTAL DÜZENİ VE YAN PANEL (SIDEBAR)
    ========================================================================== */
 
 .portal-layout {
@@ -669,7 +423,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .sidebar-org h2 {
-  font-family: var(--font-system);
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 800;
   color: var(--text-main);
@@ -702,9 +456,9 @@ input:focus, select:focus, textarea:focus {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
   font-weight: 600;
   font-size: 13.5px;
@@ -727,18 +481,23 @@ input:focus, select:focus, textarea:focus {
   font-weight: 700;
 }
 
+.nav-item svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
 .nav-item .badge {
   margin-left: auto;
   background: var(--danger);
   color: white;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
   padding: 2px 7px;
   border-radius: var(--radius-full);
 }
 
 /* ==========================================================================
-   STATİK GRİDLER VE METRİKLER
+   METRİK VE TABLO STİLLERİ
    ========================================================================== */
 
 .stats-grid {
@@ -758,7 +517,7 @@ input:focus, select:focus, textarea:focus {
 
 .stat-card strong {
   display: block;
-  font-family: var(--font-system);
+  font-family: var(--font-heading);
   font-size: 26px;
   font-weight: 800;
   color: var(--text-main);
@@ -788,180 +547,52 @@ input:focus, select:focus, textarea:focus {
 .badge-gelmedi { background: var(--danger-light); color: var(--danger); }
 .badge-iptal { background: var(--bg-inset); color: var(--text-faint); }
 
-/* Takvim */
-.calendar-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 20px;
-}
+/* ==========================================================================
+   BİLDİRİM VE TOAST
+   ========================================================================== */
 
-.calendar-nav {
+.notif-feed-container {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
 }
 
-.calendar-nav h2 {
-  font-family: var(--font-system);
-  font-size: 19px;
-  font-weight: 800;
-  min-width: 170px;
-}
-
-.calendar-view-modes {
+.notif-item {
   display: flex;
-  background: var(--bg-inset);
-  padding: 3px;
-  border-radius: var(--radius-full);
-}
-
-.calendar-view-btn {
-  border: 0;
-  background: transparent;
-  padding: 5px 12px;
-  border-radius: var(--radius-full);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.calendar-view-btn.active {
-  background: var(--bg-card);
-  color: var(--text-main);
-  font-weight: 700;
-  box-shadow: var(--shadow-sm);
-}
-
-.calendar-grid {
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
 }
 
-.calendar-grid-header {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-  text-align: center;
-  padding: 10px 0;
-  font-weight: 700;
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-
-.calendar-grid-body {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  grid-auto-rows: minmax(100px, auto);
-}
-
-.calendar-day-cell {
-  border-right: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 8px;
-  position: relative;
-  transition: background-color var(--transition-fast);
-}
-
-.calendar-day-cell:nth-child(7n) {
-  border-right: none;
-}
-
-.calendar-day-cell.other-month {
-  background: var(--bg-inset);
-  opacity: 0.45;
-}
-
-.calendar-day-cell.today {
+.notif-item.unread {
+  border-left: 4px solid var(--primary);
   background: var(--primary-light);
 }
 
-.day-number {
-  font-weight: 700;
-  font-size: 12.5px;
+.notif-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.notif-icon-signup { background: var(--success-light); color: var(--success); }
+.notif-icon-login  { background: var(--info-light); color: var(--info); }
+.notif-icon-booking { background: var(--primary-light); color: var(--primary); }
+.notif-icon-review { background: var(--warning-light); color: var(--warning); }
+
+/* SVG icon inside nav-items and notif boxes */
+.icon {
+  flex-shrink: 0;
   display: inline-block;
-  width: 24px;
-  height: 24px;
-  line-height: 24px;
-  text-align: center;
-  border-radius: 50%;
-  margin-bottom: 4px;
-}
-
-.today .day-number {
-  background: var(--primary);
-  color: white;
-}
-
-.calendar-event {
-  background: var(--bg-subtle);
-  border-left: 3px solid var(--primary);
-  padding: 3px 6px;
-  border-radius: 4px;
-  font-size: 11px;
-  margin-bottom: 4px;
-  cursor: pointer;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-}
-
-.calendar-event.status-bekliyor { border-left-color: var(--warning); background: var(--warning-light); color: var(--warning); }
-.calendar-event.status-onaylandı { border-left-color: var(--success); background: var(--success-light); color: var(--success); }
-.calendar-event.status-geldi { border-left-color: var(--info); background: var(--info-light); color: var(--info); }
-.calendar-event.status-gelmedi { border-left-color: var(--danger); background: var(--danger-light); color: var(--danger); }
-.calendar-event.status-iptal { border-left-color: var(--text-faint); background: var(--bg-inset); color: var(--text-faint); text-decoration: line-through; }
-
-/* Modal */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 100;
-}
-
-.modal-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  width: 100%;
-  max-width: 540px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-lg);
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-
-.modal-close {
-  background: var(--bg-inset);
-  border: 0;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  font-size: 15px;
-  cursor: pointer;
-  color: var(--text-muted);
+  vertical-align: middle;
 }
 
 .toast-container {
@@ -997,7 +628,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 @media (max-width: 860px) {
-  .landing-shell, .portal-layout, .profile-editor-shell {
+  .landing-shell, .portal-layout {
     grid-template-columns: 1fr;
   }
   .sidebar { position: static; }

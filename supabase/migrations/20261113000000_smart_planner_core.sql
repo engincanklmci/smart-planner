@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS public.system_managers (
 
 -- Sistem Sahibinin Yönetici Hesabı
 INSERT INTO public.system_managers (email)
-VALUES ('kelemci.engincan@gmail.com')
+VALUES ('kelemciengincan@gmail.com')
 ON CONFLICT (email) DO NOTHING;
 
 -- 2. İŞLETMELER (ORGANIZATIONS)

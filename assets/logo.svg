@@ -1,24 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 54" fill="none">
   <defs>
-    <linearGradient id="spGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#047857"/>
-    </linearGradient>
-    <filter id="spShadow" x="-10%" y="-10%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#047857" flood-opacity="0.35"/>
+    <filter id="origShadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#255d3a" flood-opacity="0.25"/>
     </filter>
   </defs>
-  <!-- Icon -->
-  <g filter="url(#spShadow)">
-    <rect x="6" y="6" width="48" height="48" rx="14" fill="url(#spGrad)"/>
-    <!-- Calendar Header line -->
-    <path d="M14 20H46" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.4"/>
-    <!-- Checkmark & Clock elements -->
-    <path d="M20 32L26 38L40 24" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="21" cy="14" r="2" fill="#ffffff"/>
-    <circle cx="39" cy="14" r="2" fill="#ffffff"/>
+  <!-- Orijinal Smart Planner İkonu -->
+  <g filter="url(#origShadow)">
+    <rect x="4" y="4" width="44" height="44" rx="12" fill="#205c44"/>
+    <path d="M17 26.5L23.5 33L35 18" stroke="#e0f6b4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <!-- Text -->
-  <text x="68" y="32" font-family="'Manrope', -apple-system, sans-serif" font-weight="800" font-size="22" fill="currentColor" letter-spacing="-0.5">Smart<tspan fill="#10b981">Planner</tspan></text>
-  <text x="69" y="47" font-family="'DM Sans', -apple-system, sans-serif" font-weight="600" font-size="10.5" fill="#64748b" letter-spacing="1.5">SAAS PLATFORM</text>
+  <!-- Orijinal Tipografi -->
+  <text x="60" y="34" font-family="'Manrope', -apple-system, sans-serif" font-weight="800" font-size="21" fill="#174d39" letter-spacing="-0.5">Smart Planner</text>
 </svg>

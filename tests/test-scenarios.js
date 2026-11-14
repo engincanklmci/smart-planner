@@ -71,16 +71,16 @@ function dispatch(options) {
 // ==========================================================================
 // TEST 1: KULLANICIYA ÖZEL YÖNETİCİ HESABI VE YETKİ KONTROLÜ
 // ==========================================================================
-test('Senaryo 1: Kullanıcıya özel yönetici hesabı (kelemci.engincan@gmail.com / enogce3943)', async () => {
+test('Senaryo 1: Kullanıcıya özel yönetici hesabı (kelemciengincan@gmail.com / enogce3943)', async () => {
   const adminLogin = await dispatch({
     path: '/auth/v1/token',
     method: 'POST',
-    body: { email: 'kelemci.engincan@gmail.com', password: 'enogce3943' }
+    body: { email: 'kelemciengincan@gmail.com', password: 'enogce3943' }
   });
 
   assert.equal(adminLogin.status, 200, 'Özel yönetici hesabı başarıyla giriş yapmalı');
   assert.ok(adminLogin.data.access_token);
-  assert.equal(adminLogin.data.user.email, 'kelemci.engincan@gmail.com');
+  assert.equal(adminLogin.data.user.email, 'kelemciengincan@gmail.com');
 
   const adminToken = adminLogin.data.access_token;
 
@@ -91,13 +91,13 @@ test('Senaryo 1: Kullanıcıya özel yönetici hesabı (kelemci.engincan@gmail.c
     token: adminToken,
     body: {}
   });
-  assert.equal(isMgr.data, true, 'kelemci.engincan@gmail.com yönetici olarak doğrulanmalı');
+  assert.equal(isMgr.data, true, 'kelemciengincan@gmail.com yönetici olarak doğrulanmalı');
 
   // Yanlış şifre testi
   const failLogin = await dispatch({
     path: '/auth/v1/token',
     method: 'POST',
-    body: { email: 'kelemci.engincan@gmail.com', password: 'wrongpassword' }
+    body: { email: 'kelemciengincan@gmail.com', password: 'wrongpassword' }
   });
   assert.equal(failLogin.status, 400);
 });
@@ -130,7 +130,7 @@ test('Senaryo 2: İşletme kaydı ve girişinde yöneticiye anlık bildirim ilet
   const adminLogin = await dispatch({
     path: '/auth/v1/token',
     method: 'POST',
-    body: { email: 'kelemci.engincan@gmail.com', password: 'enogce3943' }
+    body: { email: 'kelemciengincan@gmail.com', password: 'enogce3943' }
   });
   const adminToken = adminLogin.data.access_token;
 
