@@ -129,11 +129,14 @@ Tarayıcınızdan `http://localhost:3000` adresini açarak uygulamayı kullanabi
 
 Proje Vercel için tam yapılandırılmıştır (`vercel.json`):
 * `api/` dizinindeki tüm sunucusuz (serverless) fonksiyonlar otomatik dağıtılır.
-* Saatlik WhatsApp hatırlatıcı cron işi otomatik devreye girer.
+* WhatsApp hatırlatıcı uç noktası mevcuttur; cron zamanlaması otomatik etkin değildir. Kuyruk işlemenin eşzamanlı çağrılara karşı güvenli hale getirilmesi ve gerçek sağlayıcıyla doğrulanması gerekir.
 * **Ortam Değişkenleri (Vercel Project Settings -> Environment Variables):**
   * `SUPABASE_URL`: Supabase proje adresiniz
   * `SUPABASE_SERVICE_ROLE_KEY`: Supabase gizli servis anahtarınız (sunucu tarafında çalışır; WhatsApp ayarlarını okur/yazar)
+  * `CRON_SECRET`: Hatırlatıcı uç noktasını koruyan gizli anahtar; tanımlanmamışsa uç nokta çalışmaz.
   * `WHATSAPP_TOKEN`: Meta WhatsApp Cloud API erişim anahtarı (isteğe bağlı yedek; kalıcı ayar yönetici panelinden yapılır)
   * `WHATSAPP_PHONE_NUMBER_ID`: WhatsApp Business telefon ID (isteğe bağlı yedek)
 
 > Yönetici panelindeki WhatsApp ayarları için üçüncü migration uygulanmış olmalıdır. Canlı Supabase projesi eski şemadaysa Business 360, destek masası ve WhatsApp yönetimi çalışmaz; önce migration'ı uygulayın.
+
+> Mevcut `npm test` senaryoları yerel, bellekte çalışan örnek sunucuyu sınar; canlı Supabase, Meta veya Vercel üzerinde uçtan uca doğrulama yapmaz. Web Push aboneliklerini sunucuda saklama ve gerçek bildirim gönderimi henüz uygulanmamıştır. Üretime almadan önce bu özellikleri ve tüm veritabanı izinlerini gerçek ortamda ayrıca doğrulayın.

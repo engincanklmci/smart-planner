@@ -7,6 +7,8 @@ const isLocal = location.hostname === 'localhost' || location.hostname === '127.
 const SUPABASE_BASE = 'https://lbcjdzqbkyspxhdxghwc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Wu_0XU4lJmFDfTaVP9Xc9A_siW_ZBO9';
 
+// API tabanı: yerelde kendi mock sunucusu, üretimde Supabase (REST/Auth)
+// /api/* rotaları (whatsapp, admin ayarları, cron, push) her zaman kendi sunucusuna (origin) gider
 const apiBase = isLocal ? location.origin : SUPABASE_BASE;
 const apiKey = isLocal ? 'local-key' : SUPABASE_ANON_KEY;
 
@@ -207,7 +209,9 @@ async function api(path, options = {}) {
     ...(options.headers || {})
   };
 
-  const res = await fetch(apiBase + path, { ...options, headers });
+  const isOwnApi = path.startsWith('/api/');
+  const base = isOwnApi ? location.origin : apiBase;
+  const res = await fetch(base + path, { ...options, headers });
   const text = await res.text();
   let body = {};
   try {
@@ -407,10 +411,10 @@ function render() {
       renderAuth(app);
       break;
     case 'business':
-      renderBusinessPortal(app);
+      renderBusinessPortal(app).catch(err => showViewError(app, err));
       break;
     case 'manager':
-      renderManagerPortal(app);
+      renderManagerPortal(app).catch(err => showViewError(app, err));
       break;
     case 'booking':
       renderBookingPage(app);
@@ -418,6 +422,17 @@ function render() {
     default:
       renderLanding(app);
   }
+}
+
+function showViewError(container, error) {
+  console.error('Sayfa yüklenemedi:', error);
+  container.innerHTML = `<div class="card" style="max-width:600px;margin:40px auto;padding:24px">
+    <h2>Sayfa yüklenemedi</h2><p>Veriler alınamadı. Lütfen tekrar deneyin veya ana sayfaya dönün.</p>
+    <p class="muted">${escapeHtml(error.message || 'Bağlantı hatası')}</p>
+    <button class="btn btn-primary" id="retry-view">Tekrar dene</button>
+    <button class="btn btn-secondary" id="go-home">Ana sayfa</button></div>`;
+  container.querySelector('#retry-view').onclick = render;
+  container.querySelector('#go-home').onclick = () => { state.activeView = 'landing'; render(); };
 }
 
 // --------------------------------------------------------------------------
@@ -2266,8 +2281,8 @@ async function renderBusinessNotifications(box, org) {
           <div class="wa-status">
             <span class="wa-dot ${wa.configured ? 'on' : 'off'}"></span>
             <div>
-              <strong style="display:block; color:var(--text-main); font-size:12px; margin-bottom:2px;">${wa.configured ? 'Hatırlatmalar etkin' : 'Yönetici kurulumu bekleniyor'}</strong>
-              ${wa.configured ? 'WhatsApp hatırlatmaları yönetici tarafından yönetiliyor.' : 'WhatsApp servisi henüz etkinleştirilmedi; hatırlatmalar kuyrukta güvenle bekler.'}
+              <strong style="display:block; color:var(--text-main); font-size:12px; margin-bottom:2px;">${wa.configured ? 'Bağlantı doğrulanmayı bekliyor' : 'Yönetici kurulumu bekleniyor'}</strong>
+              ${wa.configured ? 'Kimlik bilgileri tanımlı; otomatik gönderim doğrulanmadı.' : 'WhatsApp servisi henüz etkinleştirilmedi.'}
             </div>
           </div>
           <p class="faint" style="font-size:10.5px; margin-top:10px; line-height:1.55;">Bağlantı bilgileri ve gönderim ayarları yalnızca platform yöneticisi tarafından yönetilir. İşletme panelinden değiştirilemez.</p>
@@ -2447,11 +2462,11 @@ async function renderManagerPortal(container) {
   const [metrics, keys, notifs, supportTickets] = await Promise.all([
     api('/rest/v1/rpc/manager_business_metrics', { method: 'POST', body: '{}' }),
     api('/rest/v1/rpc/manager_keys', { method: 'POST', body: '{}' }),
-    api('/rest/v1/rpc/manager_notifications', { method: 'POST', body: '{}' }),
+    api('/rest/v1/rpc/manager_notifications', { method: 'POST', body: '{}' }).catch(() => null),
     api('/rest/v1/rpc/manager_support_tickets', { method: 'POST', body: '{}' }).catch(() => [])
   ]);
 
-  const unreadCount = notifs.filter(n => !n.is_read).length;
+  const unreadCount = notifs ? notifs.filter(n => !n.is_read).length : 0;
   const openSupportCount = supportTickets.filter(t => ['open', 'in_progress'].includes(t.status)).length;
   const activeCount = metrics.filter(m => m.license_status === 'active').length;
   const trialCount = metrics.filter(m => m.plan === 'trial').length;
@@ -2550,6 +2565,7 @@ async function renderManagerPortal(container) {
     if (kpiGrid) kpiGrid.style.display = hideKpi ? 'none' : '';
     mainBox.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text-muted);">Yükleniyor…</div>';
 
+    try {
     if (tabKey === 'notifications') {
       const freshNotifs = await api('/rest/v1/rpc/manager_notifications', { method: 'POST', body: '{}' });
       renderManagerLiveNotifications(mainBox, freshNotifs, layout);
@@ -2574,6 +2590,10 @@ async function renderManagerPortal(container) {
       await renderManagerSupport(mainBox);
     } else if (tabKey === 'settings') {
       await renderManagerSettings(mainBox);
+    }
+    } catch (err) {
+      mainBox.innerHTML = `<div class="panel"><div class="panel-body"><h2>Bu bölüm yüklenemedi</h2><p>Sunucu ayarları veya bağlantı kontrol edilmeli.</p><p class="muted">${escapeHtml(err.message || 'Bağlantı hatası')}</p><button class="btn btn-secondary" id="retry-tab">Tekrar dene</button></div></div>`;
+      mainBox.querySelector('#retry-tab').onclick = () => loadManagerTab(tabKey);
     }
 
     const pageHead = mainBox.querySelector('.page-head');
@@ -3282,8 +3302,8 @@ async function renderManagerSettings(box) {
           <div class="wa-status" style="margin-bottom:14px;">
             <span class="wa-dot ${wa.configured ? 'on' : 'off'}"></span>
             <div>
-              <strong style="display:block; color:var(--text-main); font-size:12px; margin-bottom:2px;">${wa.configured ? 'Gönderime hazır' : 'Yapılandırma bekleniyor'}</strong>
-              ${wa.configured ? 'Kimlik bilgileri kayıtlı. Hatırlatmalar bu hesap üzerinden gönderilir.' : 'Bilgileri kaydedip etkinleştirin. Anahtarlar işletme paneline hiçbir zaman gönderilmez.'}
+              <strong style="display:block; color:var(--text-main); font-size:12px; margin-bottom:2px;">${wa.configured ? 'Doğrulama bekleniyor' : 'Yapılandırma bekleniyor'}</strong>
+              ${wa.configured ? 'Kimlik bilgileri kayıtlı; bağlantı ve otomatik gönderim henüz doğrulanmadı.' : 'Bilgileri kaydedip etkinleştirin. Anahtarlar işletme paneline hiçbir zaman gönderilmez.'}
             </div>
           </div>
           <form id="form-whatsapp">

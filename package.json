@@ -6,7 +6,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/test-scenarios.js"
+    "dev": "node server.js",
+    "test": "node --test tests/test-scenarios.js",
+    "build": "echo 'Smart Planner is a static + serverless project. No build step required for Vercel.'",
+    "vercel-build": "echo 'Vercel build: static assets + api/ serverless functions are deployed as-is.'"
   },
   "keywords": [
     "saas",

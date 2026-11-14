@@ -12,9 +12,9 @@ export default async function handler(req, res) {
     configured: cfg.configured,
     enabled: cfg.enabled,
     provider: 'Meta WhatsApp Business Cloud API',
-    status: cfg.configured ? 'connected' : 'unconfigured',
+    status: cfg.configured ? 'configured_unverified' : 'unconfigured',
     message: cfg.configured
-      ? 'WhatsApp Cloud API bağlantısı aktif.'
+      ? 'Kimlik bilgileri tanımlı; bağlantı ve otomatik gönderim doğrulanmadı.'
       : 'WhatsApp servisi yönetici tarafından henüz etkinleştirilmedi. Mesajlar kuyrukta bekletilir.'
   });
 }

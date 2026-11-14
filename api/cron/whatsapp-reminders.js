@@ -7,7 +7,10 @@ export default async function handler(req, res) {
   // CRON_SECRET koruması
   const authHeader = req.headers.authorization;
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret) {
+    return res.status(503).json({ error: 'CRON_SECRET yapılandırılmadı.' });
+  }
+  if (authHeader !== `Bearer ${cronSecret}`) {
     return res.status(401).json({ error: 'Yetkisiz cron çağrısı' });
   }
 
@@ -55,7 +58,6 @@ export default async function handler(req, res) {
 
       // 3. WhatsApp Sağlayıcısı Bağlı mı?
       if (!waConfig.configured || !waToken || !waPhoneId) {
-        await updateLogStatus(supabaseUrl, supabaseServiceKey, item.id, 'unconfigured', 'WhatsApp Cloud API anahtarları tanımlı değil.');
         results.push({ id: item.id, status: 'unconfigured' });
         continue;
       }
@@ -78,7 +80,7 @@ export default async function handler(req, res) {
           to: toPhone,
           type: 'template',
           template: {
-            name: 'appointment_reminder',
+            name: waConfig.template,
             language: { code: 'tr' },
             components: [
               {

@@ -24,10 +24,10 @@ export default async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({
-      success: true,
+    return res.status(501).json({
+      success: false,
       vapidConfigured: true,
-      message: 'Web push bildirimi başarıyla bağlandı.'
+      message: 'Sunucuda bildirim aboneliği saklama ve gönderme henüz uygulanmadı.'
     });
   }
 
