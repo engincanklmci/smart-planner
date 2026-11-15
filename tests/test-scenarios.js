@@ -511,3 +511,87 @@ test('Senaryo 10: WhatsApp yapılandırması yalnızca yöneticiye açıktır', 
   assert.equal(pricing.status, 200);
   assert.equal(pricing.data.whatsapp, undefined);
 });
+
+// ==========================================================================
+// TEST 11: LİSANS ANAHTARI ÜRETİMİ, DOĞRULAMA VE ETKİNLEŞTİRME
+// ==========================================================================
+test('Senaryo 11: Lisans anahtarı üretilir, doğrulanır ve işletme paketini günceller', async () => {
+  const adminLogin = await dispatch({
+    path: '/auth/v1/token',
+    method: 'POST',
+    body: { email: 'kelemciengincan@gmail.com', password: 'enogce3943' }
+  });
+  const adminToken = adminLogin.data.access_token;
+
+  const bizLogin = await dispatch({
+    path: '/auth/v1/token',
+    method: 'POST',
+    body: { email: 'kuafor@smartplanner.app', password: 'Password123!' }
+  });
+  const bizToken = bizLogin.data.access_token;
+
+  const created = await dispatch({
+    path: '/rest/v1/rpc/manager_create_key',
+    method: 'POST',
+    token: adminToken,
+    body: { customer: 'Yeni Kuaför Stüdyosu', plan: 'premium' }
+  });
+  assert.equal(created.status, 200);
+  const newKey = created.data;
+  assert.match(newKey, /^SP-PR-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+
+  const invalid = await dispatch({
+    path: '/rest/v1/rpc/activate_license_key',
+    method: 'POST',
+    token: bizToken,
+    body: { key_input: 'SP-XX-0000-0000' }
+  });
+  assert.equal(invalid.status, 400);
+  assert.match(invalid.data.message, /Geçersiz lisans anahtarı/);
+
+  const otherOrgKey = await dispatch({
+    path: '/rest/v1/rpc/activate_license_key',
+    method: 'POST',
+    token: bizToken,
+    body: { key_input: 'SP-BS-NOVA-9988' }
+  });
+  assert.equal(otherOrgKey.status, 400);
+  assert.match(otherOrgKey.data.message, /başka bir işletme/);
+
+  // Anahtar büyük/küçük harf duyarsız ve boşluklardan arındırılmış olarak kabul edilir.
+  const activated = await dispatch({
+    path: '/rest/v1/rpc/activate_license_key',
+    method: 'POST',
+    token: bizToken,
+    body: { key_input: `  ${newKey.toLowerCase()}  ` }
+  });
+  assert.equal(activated.status, 200);
+  assert.equal(activated.data.plan, 'premium');
+  assert.equal(activated.data.success, true);
+
+  const orgRes = await dispatch({ path: '/rest/v1/organizations?id=eq.org-biz-1', token: bizToken });
+  const orgRow = Array.isArray(orgRes.data) ? orgRes.data[0] : orgRes.data;
+  assert.equal(orgRow.plan, 'premium');
+  assert.equal(orgRow.license_status, 'active');
+
+  // Aynı işletme anahtarı tekrar kullanabilir (idempotent), liste tam anahtarı gösterir.
+  const reactivated = await dispatch({
+    path: '/rest/v1/rpc/activate_license_key',
+    method: 'POST',
+    token: bizToken,
+    body: { key_input: newKey }
+  });
+  assert.equal(reactivated.status, 200);
+
+  const keys = await dispatch({ path: '/rest/v1/rpc/manager_keys', method: 'POST', token: adminToken, body: {} });
+  assert.equal(keys.status, 200);
+  assert.ok(keys.data.some(k => k.key_code === newKey && k.status === 'active'));
+
+  const forbidden = await dispatch({
+    path: '/rest/v1/rpc/manager_create_key',
+    method: 'POST',
+    token: bizToken,
+    body: { customer: 'Yetkisiz', plan: 'premium' }
+  });
+  assert.equal(forbidden.status, 400);
+});

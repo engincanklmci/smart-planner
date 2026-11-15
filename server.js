@@ -731,6 +731,7 @@ const server = http.createServer(async (req, res) => {
         const lic = db.license_keys.find(k => k.key_code.trim().toUpperCase() === (key_input || '').trim().toUpperCase());
         if (!lic) return sendJson(400, { message: 'Geçersiz lisans anahtarı.' });
         if (lic.status === 'cancelled') return sendJson(400, { message: 'Bu lisans anahtarı iptal edilmiştir.' });
+        if (lic.status === 'expired') return sendJson(400, { message: 'Bu lisans anahtarının süresi dolmuştur.' });
         if (lic.status === 'active' && lic.activated_by_org_id !== org.id) {
           return sendJson(400, { message: 'Bu lisans anahtarı başka bir işletme tarafından kullanılmış.' });
         }

@@ -105,6 +105,35 @@ function toast(message, type = 'info') {
   }, 4000);
 }
 
+// Panoya kopyalama: güvenli bağlam yoksa (http) eski yöntemle çalışır.
+async function copyText(text) {
+  const value = String(text ?? '').trim();
+  if (!value) return false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch (e) {
+    // Aşağıdaki yedek yönteme düş.
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 function formatDate(isoStr, includeTime = true) {
   if (!isoStr) return '-';
   const d = new Date(isoStr);
@@ -984,6 +1013,9 @@ async function renderBusinessPortal(container) {
           </button>
           <button type="button" class="nav-item ${state.businessTab === 'support' ? 'active' : ''}" data-tab="support">
             ${svgIcon('lifeBuoy')} Destek
+          </button>
+          <button type="button" class="nav-item ${state.businessTab === 'license' ? 'active' : ''}" data-tab="license">
+            ${svgIcon('key')} Lisans &amp; paket
           </button>
         </nav>
       </div>
@@ -2434,22 +2466,56 @@ async function renderBusinessLicense(box, org) {
           <form id="form-act-key">
             <div class="form-group">
               <label for="act-key">Lisans anahtarı</label>
-              <input type="text" id="act-key" class="key-input" required placeholder="SP-XX-XXXX-YYYY" autocomplete="off">
+              <input type="text" id="act-key" class="key-input" required placeholder="SP-XX-XXXX-YYYY" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
             </div>
-            <button type="submit" class="btn btn-primary btn-block">${svgIcon('key', 13)} Etkinleştir</button>
+            <button type="submit" id="btn-act-key" class="btn btn-primary btn-block">${svgIcon('key', 13)} Etkinleştir</button>
+            <p class="form-hint" id="act-key-hint" role="status" aria-live="polite"></p>
           </form>
-          <p class="faint" style="font-size:10.5px; margin-top:10px; line-height:1.55;">Anahtar daha önce başka bir işletmede kullanıldıysa etkinleştirme reddedilir.</p>
+          <p class="faint" style="font-size:10.5px; margin-top:10px; line-height:1.55;">Anahtar tek bir işletmeye bağlanır. Daha önce başka bir işletmede kullanıldıysa etkinleştirme reddedilir.</p>
         </div>
       </section>
     </div>
   `;
   box.querySelector('#form-act-key').onsubmit = async (e) => {
     e.preventDefault();
-    const key = box.querySelector('#act-key').value.trim();
-    await api('/rest/v1/rpc/activate_license_key', { method: 'POST', body: JSON.stringify({ key_input: key }) });
-    toast('Lisans güncellendi.', 'success');
-    await loadCurrentOrg();
-    render();
+    const input = box.querySelector('#act-key');
+    const submit = box.querySelector('#btn-act-key');
+    const hint = box.querySelector('#act-key-hint');
+    const rawKey = (input.value || '').trim().toUpperCase();
+    const planLabels = { trial: 'Deneme', basic: 'Temel', premium: 'Gelişmiş' };
+
+    const setHint = (text, tone = '') => {
+      hint.textContent = text || '';
+      hint.className = `form-hint${tone ? ` is-${tone}` : ''}`;
+    };
+
+    if (rawKey.length < 6) {
+      setHint('Lisans anahtarı çok kısa. Örnek biçim: SP-BS-1234-5678', 'error');
+      input.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.innerHTML = `${svgIcon('refresh', 13)} Etkinleştiriliyor…`;
+    setHint('');
+
+    try {
+      const result = await api('/rest/v1/rpc/activate_license_key', {
+        method: 'POST',
+        body: JSON.stringify({ key_input: rawKey })
+      });
+      const activatedPlan = planLabels[result?.plan] || result?.plan || 'yeni paket';
+      const expires = result?.expires_at ? ` · Bitiş: ${formatDate(result.expires_at, false)}` : '';
+      await loadCurrentOrg();
+      toast(`Lisans etkinleştirildi: ${activatedPlan}${expires}`, 'success');
+      render();
+    } catch (err) {
+      setHint(err.message || 'Lisans etkinleştirilemedi.', 'error');
+      toast(err.message || 'Lisans etkinleştirilemedi.', 'error');
+      input.value = rawKey;
+      submit.disabled = false;
+      submit.innerHTML = `${svgIcon('key', 13)} Etkinleştir`;
+    }
   };
 }
 
@@ -2727,13 +2793,24 @@ function renderManagerBusinesses(box, metrics, onManage = null) {
 }
 
 function renderManagerLicenses(box, keys) {
+  keys = Array.isArray(keys) ? keys : [];
   const statusLabel = { unused: 'Kullanılmamış', active: 'Aktif', expired: 'Süresi dolmuş', cancelled: 'İptal' };
+  const planLabel = plan => (plan === 'trial' ? 'Deneme' : (plan === 'premium' ? 'Gelişmiş' : 'Temel'));
+  const keyRowHtml = k => `
+              <tr>
+                <td class="cell-strong">${escapeHtml(k.customer || 'İsimsiz Müşteri')}</td>
+                <td><span class="license-pill ${escapeHtml(k.plan || 'trial')}">${planLabel(k.plan)}</span></td>
+                <td><div class="key-cell"><code class="mono">${escapeHtml(k.key_code || `${k.key_prefix || ''}…`)}</code><button type="button" class="key-copy" data-copy-key="${escapeHtml(k.key_code || '')}" title="Anahtarı kopyala" aria-label="Anahtarı kopyala">${svgIcon('copy', 13)}</button></div></td>
+                <td><span class="license-pill ${escapeHtml(k.status || 'unused')}">${statusLabel[k.status] || escapeHtml(k.status || '—')}</span></td>
+                <td>${k.created_at ? formatDate(k.created_at, false) : '—'}</td>
+              </tr>
+            `;
   box.innerHTML = `
     <div class="page-head">
       <div>
         <div class="page-kicker">Platform</div>
         <h1>Lisans anahtarları</h1>
-        <p class="page-sub">${keys.length} anahtar · üretim, durum ve müşteri takibi.</p>
+        <p class="page-sub"><span id="key-count">${keys.length}</span> anahtar · üretim, durum ve müşteri takibi.</p>
       </div>
     </div>
 
@@ -2749,7 +2826,7 @@ function renderManagerLicenses(box, keys) {
             <option value="basic">Temel · süresiz</option>
             <option value="premium">Gelişmiş · süresiz</option>
           </select>
-          <button type="submit" class="btn btn-primary">${svgIcon('key', 13)} Anahtar üret</button>
+          <button type="submit" id="btn-gen-key" class="btn btn-primary">${svgIcon('key', 13)} Anahtar üret</button>
         </form>
         <div id="gen-output" class="generate-output"></div>
       </div>
@@ -2759,31 +2836,75 @@ function renderManagerLicenses(box, keys) {
       <div class="table-wrap">
         <table class="table">
           <thead><tr><th>Firma</th><th>Paket</th><th>Anahtar</th><th>Durum</th><th>Tarih</th></tr></thead>
-          <tbody>
-            ${keys.length === 0 ? '<tr><td colspan="5"><div class="empty-state">Henüz anahtar üretilmedi.</div></td></tr>' : keys.map(k => `
-              <tr>
-                <td class="cell-strong">${k.customer}</td>
-                <td><span class="license-pill ${k.plan}">${k.plan === 'trial' ? 'Deneme' : (k.plan === 'premium' ? 'Gelişmiş' : 'Temel')}</span></td>
-                <td class="mono" style="font-size:11.5px; color:var(--text-main);">${k.key_prefix}…</td>
-                <td><span class="license-pill ${k.status}">${statusLabel[k.status] || k.status}</span></td>
-                <td>${k.created_at ? formatDate(k.created_at, false) : '—'}</td>
-              </tr>
-            `).join('')}
+          <tbody id="license-key-rows">
+            ${keys.length === 0 ? '<tr data-empty-row><td colspan="5"><div class="empty-state">Henüz anahtar üretilmedi.</div></td></tr>' : keys.map(keyRowHtml).join('')}
           </tbody>
         </table>
       </div>
     </section>
   `;
 
+  const rowsBox = box.querySelector('#license-key-rows');
+  if (rowsBox) {
+    rowsBox.addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-copy-key]');
+      if (!btn) return;
+      const ok = await copyText(btn.getAttribute('data-copy-key'));
+      toast(ok ? 'Lisans anahtarı kopyalandı.' : 'Kopyalama desteklenmiyor; anahtarı elle seçebilirsiniz.', ok ? 'success' : 'warning');
+    });
+  }
+
   box.querySelector('#form-gen-key').onsubmit = async (e) => {
     e.preventDefault();
-    const cust = box.querySelector('#gen-cust').value.trim();
-    const plan = box.querySelector('#gen-plan').value;
-    const key = await api('/rest/v1/rpc/manager_create_key', { method: 'POST', body: JSON.stringify({ customer: cust, plan }) });
+    const custInput = box.querySelector('#gen-cust');
+    const planSelect = box.querySelector('#gen-plan');
+    const submit = box.querySelector('#btn-gen-key');
     const out = box.querySelector('#gen-output');
-    out.style.display = 'block';
-    out.innerHTML = `<strong>Üretilen Anahtar:</strong> <code>${key}</code> <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-k">Kopyala</button>`;
-    out.querySelector('#btn-copy-k').onclick = () => { navigator.clipboard.writeText(key); toast('Kopyalandı', 'success'); };
+    const cust = (custInput.value || '').trim();
+    const plan = planSelect.value;
+
+    if (cust.length < 2) {
+      toast('Müşteri adı en az 2 karakter olmalı.', 'warning');
+      custInput.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.innerHTML = `${svgIcon('refresh', 13)} Üretiliyor…`;
+
+    try {
+      const result = await api('/rest/v1/rpc/manager_create_key', { method: 'POST', body: JSON.stringify({ customer: cust, plan }) });
+      const newKey = typeof result === 'string' ? result : (result?.key_code || result?.key || '');
+
+      if (!newKey) throw new Error('Anahtar üretilemedi, lütfen tekrar deneyin.');
+
+      out.style.display = 'flex';
+      out.innerHTML = `<span><strong>Üretilen anahtar:</strong> <code>${escapeHtml(newKey)}</code></span><button type="button" class="btn btn-secondary btn-sm" id="btn-copy-k">${svgIcon('copy', 12)} Kopyala</button>`;
+      out.querySelector('#btn-copy-k').onclick = async () => {
+        const ok = await copyText(newKey);
+        toast(ok ? 'Lisans anahtarı kopyalandı.' : 'Kopyalama desteklenmiyor; anahtarı elle seçebilirsiniz.', ok ? 'success' : 'warning');
+      };
+
+      if (rowsBox) {
+        rowsBox.querySelector('[data-empty-row]')?.remove();
+        // Satırları geçerli tablo bağlamında ayrıştır (tr içinde tr oluşturmadan).
+        const template = document.createElement('tbody');
+        template.innerHTML = keyRowHtml({ customer: cust, plan, key_code: newKey, status: 'unused', created_at: new Date().toISOString() });
+        const newRow = template.querySelector('tr');
+        if (newRow) rowsBox.prepend(newRow);
+      }
+
+      const counter = box.querySelector('#key-count');
+      if (counter) counter.textContent = String((Number(counter.textContent) || 0) + 1);
+
+      custInput.value = '';
+      toast('Lisans anahtarı üretildi.', 'success');
+    } catch (err) {
+      toast(err.message || 'Lisans anahtarı üretilemedi.', 'error');
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = `${svgIcon('key', 13)} Anahtar üret`;
+    }
   };
 }
 
@@ -3718,5 +3839,16 @@ function renderBookingStatusOnly(container) {
   card.querySelector('#form-check-code').onsubmit = (e) => { e.preventDefault(); runCheck(); };
   if (state.bookingCode) runCheck();
 }
+
+// Beklenmeyen hatalar sessizce kaybolmasın: kullanıcıya anlaşılır bildirim göster.
+window.addEventListener('unhandledrejection', (event) => {
+  const message = event.reason?.message || '';
+  if (!message) return;
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
+    toast('Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.', 'error');
+    return;
+  }
+  toast(message, 'error');
+});
 
 window.addEventListener('DOMContentLoaded', init);

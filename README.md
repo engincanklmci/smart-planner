@@ -111,11 +111,18 @@ Adımlar:
 
 Sistem hem bağımsız yerel mock sunucusuyla hem de canlı Supabase bağlantısıyla çalışacak hibrit mimaridedir.
 
-### 1. Testleri Çalıştırma (10 Kritik Senaryo)
+### 1. Testleri Çalıştırma (11 Kritik Senaryo)
 ```bash
 npm test
 ```
-*Tüm 10 senaryo (işletme kaydı, yönetici kontrolü, 15 gün deneme, veri izolasyonu, çakışma önleme, onay/ret, değerlendirme, raporlar, PWA, Business 360, destek masası ve yöneticiye özel WhatsApp) otomatik test edilir.*
+*Tüm 11 senaryo (işletme kaydı, yönetici kontrolü, 15 gün deneme, veri izolasyonu, çakışma önleme, onay/ret, değerlendirme, raporlar, PWA, Business 360, destek masası, yöneticiye özel WhatsApp ve lisans anahtarı üretimi/etkinleştirmesi) otomatik test edilir.*
+
+### Lisans anahtarı akışı
+
+1. **Yönetim Paneli → Lisanslar** ekranından firma adı ve paket seçilerek anahtar üretilir (`SP-TR/BS/PR-XXXX-YYYY`). Anahtar tabloda tam olarak görünür ve tek tuşla kopyalanır.
+2. İşletme, **Lisans & paket** ekranından anahtarı girer; anahtar büyük/küçük harf ve boşluk duyarsız olarak doğrulanır.
+3. Bir anahtar yalnızca tek işletmeye bağlanır. İptal edilmiş, süresi dolmuş veya başka işletmede kullanılmış anahtarlar açıklayıcı hata mesajıyla reddedilir.
+4. Etkinleştirme sonrası işletmenin paketi, lisans durumu ve deneme bitiş tarihi anında güncellenir.
 
 ### 2. Yerel Sunucuyu Başlatma
 ```bash
@@ -127,11 +134,20 @@ Tarayıcınızdan `http://localhost:3000` adresini açarak uygulamayı kullanabi
 
 ## ☁️ Vercel Dağıtımı
 
+### GitHub → Vercel akışı
+
+1. Bu depoyu kendi GitHub hesabınıza aktarın (depo: `smart-planner`).
+2. Vercel panelinde **Add New → Project → Import Git Repository** ile depoyu seçin.
+3. Framework Preset: **Other**. Build komutu ve çıktı dizini gerekmez; `api/` altındaki dosyalar otomatik olarak Serverless Function olarak yayımlanır.
+4. **Environment Variables** bölümüne aşağıdaki değişkenleri ekleyin (Production + Preview).
+5. İlk dağıtımdan sonra Supabase **Authentication → URL Configuration** içinde Site URL ve redirect adreslerini Vercel alan adınıza göre güncelleyin.
+
 Proje Vercel için tam yapılandırılmıştır (`vercel.json`):
 * `api/` dizinindeki tüm sunucusuz (serverless) fonksiyonlar otomatik dağıtılır.
 * WhatsApp hatırlatıcı uç noktası mevcuttur; cron zamanlaması otomatik etkin değildir. Kuyruk işlemenin eşzamanlı çağrılara karşı güvenli hale getirilmesi ve gerçek sağlayıcıyla doğrulanması gerekir.
 * **Ortam Değişkenleri (Vercel Project Settings -> Environment Variables):**
   * `SUPABASE_URL`: Supabase proje adresiniz
+  * `SUPABASE_ANON_KEY`: Supabase anon (public) anahtarı; `api/` fonksiyonları oturum doğrulamasında kullanır
   * `SUPABASE_SERVICE_ROLE_KEY`: Supabase gizli servis anahtarınız (sunucu tarafında çalışır; WhatsApp ayarlarını okur/yazar)
   * `CRON_SECRET`: Hatırlatıcı uç noktasını koruyan gizli anahtar; tanımlanmamışsa uç nokta çalışmaz.
   * `WHATSAPP_TOKEN`: Meta WhatsApp Cloud API erişim anahtarı (isteğe bağlı yedek; kalıcı ayar yönetici panelinden yapılır)
